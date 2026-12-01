@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Still Waters | Find Peace, Comfort &amp; Quiet Reflection</title>
-<meta name="description" content="Find a peaceful place to rest your mind. Explore seven virtual sanctuaries with gentle music, nature sounds, prayer and quiet reflection. Free to explore.">
+<meta name="description" content="Find peace and comfort in seven virtual sanctuaries with gentle music, nature sounds and quiet prayer. Rest privately or share a silent moment with others.">
 <link rel="canonical" href="https://still-waters-ten.vercel.app/">
-<meta name="robots" content="index,follow"><meta property="og:title" content="Still Waters | Find Peace, Comfort &amp; Quiet Reflection"><meta property="og:description" content="Find a peaceful place to rest your mind. Explore seven virtual sanctuaries with gentle music, nature sounds, prayer and quiet reflection. Free to explore."><meta property="og:type" content="website"><meta property="og:image" content="https://still-waters-ten.vercel.app/media/hero.webp">
+<meta name="robots" content="index,follow"><meta property="og:title" content="Still Waters | Find Peace, Comfort &amp; Quiet Reflection"><meta property="og:description" content="Find peace and comfort in seven virtual sanctuaries with gentle music, nature sounds and quiet prayer. Rest privately or share a silent moment with others."><meta property="og:type" content="website"><meta property="og:image" content="https://still-waters-ten.vercel.app/media/hero.webp">
 <style>
 :root{
   --bg:#101816;
@@ -35,7 +35,12 @@ small.eyebrow{letter-spacing:3px;text-transform:uppercase;color:var(--muted);fon
 .hero-card{max-width:720px;padding:26px;border:1px solid var(--line);background:var(--panel);border-radius:26px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 30px 70px rgba(0,0,0,.22)}
 .hero-card h1{font:clamp(42px,8vw,86px) Georgia,serif;margin:10px 0 8px}
 .hero-card h2{font-size:clamp(20px,3.6vw,34px);font-weight:500;margin:0 0 14px}
-.hero-card p{line-height:1.72;color:var(--muted);margin:0 0 14px}
+.hero-card p{line-height:1.6;color:var(--muted);margin:0 0 12px}
+.hero-card .shared-intro strong{color:var(--text);font-weight:600}
+.pass-intro{padding:13px 16px;border:1px solid rgba(232,216,183,.30);border-radius:16px;background:rgba(232,216,183,.065);line-height:1.55;color:var(--muted);font-size:14px}
+.pass-intro strong{font:normal clamp(19px,3vw,25px) Georgia,serif;color:var(--accent)}
+#passStatus{font-size:13px}
+@media(max-height:800px){.hero-card h1{font-size:clamp(38px,7vw,70px)}.hero-card h2{margin-bottom:10px}.hero-card p{margin-bottom:9px}}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
 .notice{font-size:13px;color:rgba(245,239,227,.72);margin-top:12px}
 #lobby .content{gap:18px}
@@ -121,14 +126,15 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
   <div class="overlay"></div>
   <div class="content">
     <div class="hero-card fadein">
-      <small class="eyebrow">A PLACE FOR YOUR HEART TO REST</small>
+      <small class="eyebrow">FIND PEACE · SHARE SILENCE · FEEL CONNECTED</small>
       <h1>Still Waters</h1>
-      <h2>A quiet sanctuary for your soul</h2>
-      <p>When life feels overwhelming, you are welcome here. Step into a peaceful space, surrounded by gentle sounds of nature and soft music. Come as you are, and stay awhile.</p>
-      <p><strong>24-hour pass · $1.99 CAD</strong><br><span id="passStatus">Free preview — no payment required.</span></p>
+      <h2>Alone, but not lonely.</h2>
+      <p>When life feels overwhelming, you are welcome here. Find a quiet place to rest with gentle music and nature sounds, or join others in a shared moment of peace.</p>
+      <p class="shared-intro"><strong>Different lives. Different places. One shared silence.</strong><br>When others join, their presence appears as gentle lights, stars or candles. No chat, no names, no pressure. Rest alone or together — the choice is yours.</p>
+      <div class="pass-intro"><strong id="passHeadline">One Dollar. A Whole Day of Peace.</strong><br><span id="passPrice">Planned 24-hour pass · $1 CAD</span><br><span id="passStatus" role="status">Checking access…</span></div>
       <div class="actions">
         <button class="primary" id="enterBtn">Enter the sanctuary</button>
-        <button id="buyBtn" hidden>Buy a 24-hour pass</button><button id="previewSoundBtn">Preview / pause music</button>
+        <button id="buyBtn" hidden>Get a 24-hour pass · $1 CAD</button><button id="previewSoundBtn">Preview / pause music</button>
       </div>
       <p><a href="/about.html">About &amp; access</a> &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/contact.html">Contact</a></p><details class="space-directory"><summary>Explore our seven peaceful spaces</summary><ul><li><a href="/forest.html">The Quiet Forest</a></li><li><a href="/cabin.html">The Cozy Cabin</a></li><li><a href="/ocean.html">The Peaceful Shore</a></li><li><a href="/chapel.html">The Prayer Chapel</a></li><li><a href="/garden.html">The Garden of Hope</a></li><li><a href="/night.html">The Starlit Hill</a></li><li><a href="/cathedral.html">The Sacred Cathedral</a></li></ul></details><div class="notice">This sanctuary is not a substitute for professional care. In Canada, call 911 for immediate danger or call or text 988 for suicide crisis support. Elsewhere, contact your local emergency or crisis service.</div>
     </div>
@@ -286,7 +292,7 @@ function toggleSettings(){ $('panel').classList.toggle('hidden'); }
 function toggleAudio(a){ if (a.paused) tryPlay(a); else {cancelFade(a);a.pause();} }
 function quiet(on){ $('scene').classList.toggle('quiet', on); if (on) $('panel').classList.add('hidden'); }
 let paidMode=false, admitted=false;
-async function refreshAccess(){try{const r=await fetch('/api/access',{cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();paidMode=x.paidMode;admitted=x.admitted;$('buyBtn').hidden=!paidMode||admitted;$('enterBtn').disabled=paidMode&&!admitted;$('passStatus').textContent=paidMode?(admitted?'Your pass is active.':'A pass is required to enter.'):'Free preview — no payment required.';}catch(e){$('passStatus').textContent='Access status unavailable. Please reload.';$('enterBtn').disabled=true;}}
+async function refreshAccess(){try{const r=await fetch('/api/access',{cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();paidMode=x.paidMode;admitted=x.admitted;$('buyBtn').hidden=!paidMode||admitted;$('enterBtn').disabled=paidMode&&!admitted;$('passPrice').textContent=paidMode?'24-hour pass · $1 CAD':'Planned 24-hour pass · $1 CAD';$('passStatus').textContent=paidMode?(admitted?'Your pass is active.':'A pass is required to enter.'):'Free launch — explore all seven spaces at no charge.';}catch(e){$('passStatus').textContent='Access status unavailable. Please reload.';$('enterBtn').disabled=true;}}
 $('enterBtn').disabled=true;refreshAccess();
 $('enterBtn').addEventListener('click', async()=>{await refreshAccess();if(!paidMode||admitted){if(!$('enterBtn').disabled){const requested=new URLSearchParams(location.search).get('space');await spacesReady;const index=rooms.findIndex(r=>r.visual===requested);if(index>=0){history.replaceState(null,'',location.pathname);await chooseRoom(index);}else{lobby();music.src=assets.musicAudio; $('musicVol').value=30;updateVolume();tryPlay(music);}}}});
 $('buyBtn').addEventListener('click',async()=>{try{$('buyBtn').disabled=true;const r=await fetch('/api/checkout',{method:'POST'});const x=await r.json();if(!r.ok||!x.url)throw Error();location.href=x.url;}catch(e){$('passStatus').textContent='Checkout unavailable. Please try again.';$('buyBtn').disabled=false;}});
