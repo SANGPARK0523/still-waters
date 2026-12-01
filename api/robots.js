@@ -1,0 +1,1 @@
+module.exports=(req,res)=>{res.setHeader('Content-Type','text/plain');const base=process.env.SITE_URL;res.send('User-agent: *\nAllow: /\nDisallow: /api/\n'+(base?'Sitemap: '+new URL('/sitemap.xml',base).href+'\n':''));};

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Still Waters | A Quiet Online Sanctuary for Rest and Reflection</title>
+<meta name="description" content="Explore seven peaceful virtual spaces with gentle nature sounds, soft music, and a candlelit cathedral with organ-inspired music. Find a moment of rest and reflection.">
+<meta name="robots" content="index,follow"><meta property="og:title" content="Still Waters — A quiet sanctuary for your soul"><meta property="og:description" content="Seven peaceful spaces for rest, reflection and prayer."><meta property="og:type" content="website"><meta property="og:image" content="/media/hero.webp">
+<style>
+:root{
+  --bg:#101816;
+  --panel:rgba(13,20,18,.58);
+  --panel-strong:rgba(11,18,16,.82);
+  --line:rgba(255,255,255,.16);
+  --text:#f5efe3;
+  --muted:rgba(245,239,227,.78);
+  --accent:#e8d8b7;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:rgba(18,28,25,.55);color:var(--text);border-radius:999px;padding:12px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+button:hover{background:rgba(255,255,255,.12)}
+button.primary{background:var(--accent);color:#24352f;border-color:transparent;font-weight:700}
+button.primary:hover{filter:brightness(.98)}
+small.eyebrow{letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-size:12px}
+.hidden,[hidden]{display:none !important}
+.screen{position:relative;min-height:100dvh;overflow:hidden}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.02)}
+.overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,9,.28),rgba(7,11,10,.48) 35%,rgba(7,11,10,.7))}
+.content{position:relative;z-index:2;min-height:100dvh;padding:clamp(22px,4vw,48px);display:flex;flex-direction:column}
+#gate .content{justify-content:end}
+.hero-card{max-width:720px;padding:26px;border:1px solid var(--line);background:var(--panel);border-radius:26px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 30px 70px rgba(0,0,0,.22)}
+.hero-card h1{font:clamp(42px,8vw,86px) Georgia,serif;margin:10px 0 8px}
+.hero-card h2{font-size:clamp(20px,3.6vw,34px);font-weight:500;margin:0 0 14px}
+.hero-card p{line-height:1.72;color:var(--muted);margin:0 0 14px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.notice{font-size:13px;color:rgba(245,239,227,.72);margin-top:12px}
+#lobby .content{gap:18px}
+.lobby-head{max-width:780px;padding-top:8px}
+.lobby-head h1{font:clamp(34px,6vw,64px) Georgia,serif;margin:8px 0}
+.lobby-head p{margin:0;color:var(--muted);line-height:1.7}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:8px;padding-bottom:22px}
+.card{appearance:none;padding:0;border-radius:24px;overflow:hidden;text-align:left;background:rgba(15,23,21,.65);border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.card .thumb{height:190px;background-size:cover;background-position:center}
+.card .meta{padding:16px 16px 18px}
+.card .meta h3{margin:0 0 4px;font-size:22px;font-family:Georgia,serif}
+.card .meta small{display:block;color:var(--muted);letter-spacing:2px;margin-bottom:10px}
+.card .meta p{margin:0 0 14px;color:var(--muted);line-height:1.55;min-height:48px}
+.card .meta span{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#f6e6c5}
+#scene .content{justify-content:space-between}
+.topbar{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.topbar .group{display:flex;gap:10px;flex-wrap:wrap}
+.scene-copy{max-width:min(760px,92vw);padding:26px;border:1px solid var(--line);background:var(--panel);border-radius:28px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(0,0,0,.22)}
+.scene-copy h2{font:clamp(36px,6vw,62px) Georgia,serif;margin:8px 0 10px}
+.scene-copy .sub{color:rgba(245,239,227,.92);font-size:clamp(16px,2.8vw,22px);margin-bottom:12px}
+.scene-copy p{color:var(--muted);line-height:1.8;margin:0}
+.panel{position:absolute;right:clamp(18px,4vw,48px);top:88px;width:min(360px,90vw);padding:20px;border:1px solid var(--line);background:var(--panel-strong);border-radius:22px;z-index:4;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.32)}
+.panel h3{margin:0 0 10px;font-size:18px}
+.panel p{margin:0 0 14px;color:var(--muted);line-height:1.6}
+.panel label{display:block;margin:16px 0 10px;color:var(--muted)}
+.panel .val{float:right;color:var(--text)}
+input[type=range]{width:100%;accent-color:#dfcca4}
+.panel .stack{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--line);padding:12px;background:rgba(255,255,255,.07);color:var(--text);resize:vertical}
+.status{min-height:1.3em;font-size:13px;color:#f6ddac;margin-top:10px}
+.quiet .topbar,.quiet .scene-copy,.quiet .panel{display:none !important}
+#restore{display:none;position:absolute;right:18px;bottom:18px;z-index:5}
+.quiet #restore{display:inline-flex}
+.fadein{animation:fadeIn .7s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (max-width:720px){
+  .hero-card,.scene-copy{padding:20px}
+  .cards{grid-template-columns:1fr}
+  .card .thumb{height:210px}
+  .panel{top:auto;bottom:18px;left:18px;right:18px;width:auto;max-height:65dvh;overflow:auto}
+}
+#scene .overlay{background:linear-gradient(180deg,#0005,transparent 22%,transparent 65%,#0005)}.quiet .overlay{display:none}.scene-copy{background:rgba(12,20,18,.40);max-width:560px;padding:18px}.scene-copy h2{font-size:clamp(28px,4vw,44px)}@media(prefers-reduced-motion:reduce){.fadein{animation:none}}
+#scene .bg{transition:transform 3s ease} @media(prefers-reduced-motion:no-preference){#scene:not(.hidden) .bg{animation:enterScene 4s ease-out both}@keyframes enterScene{from{transform:scale(1.07)}to{transform:scale(1.02)}}}</style>
+</head>
+<body>
+<section id="gate" class="screen">
+  <div class="bg" id="gateBg"></div>
+  <div class="overlay"></div>
+  <div class="content">
+    <div class="hero-card fadein">
+      <small class="eyebrow">A PLACE FOR YOUR HEART TO REST</small>
+      <h1>Still Waters</h1>
+      <h2>A quiet sanctuary for your soul</h2>
+      <p>When life feels overwhelming, you are welcome here. Step into a peaceful space, surrounded by gentle sounds of nature and soft music. Come as you are, and stay awhile.</p>
+      <p><strong>24-hour pass · $1.99 CAD</strong><br><span id="passStatus">Free preview — no payment required.</span></p>
+      <div class="actions">
+        <button class="primary" id="enterBtn">Enter the sanctuary</button>
+        <button id="buyBtn" hidden>Buy a 24-hour pass</button><button id="previewSoundBtn">Preview / pause music</button>
+      </div>
+      <p><a href="/about.html">About, privacy &amp; access</a></p><div class="notice">This sanctuary is not a substitute for professional care. In Canada, call 911 for immediate danger or call or text 988 for suicide crisis support. Elsewhere, contact your local emergency or crisis service.</div>
+    </div>
+  </div>
+</section>
+<section id="lobby" class="screen hidden">
+  <div class="bg" id="lobbyBg"></div>
+  <div class="overlay"></div>
+  <div class="content">
+    <div class="lobby-head fadein">
+      <small class="eyebrow">STILL WATERS · SPACES</small>
+      <h1>Where would you like to rest?</h1>
+      <p>Choose a place that feels right for you today. There is no rush, and nothing you need to accomplish.</p>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="actions"><button id="backHomeBtn">Home</button></div>
+  </div>
+</section>
+<section id="scene" class="screen hidden">
+  <div class="bg" id="sceneBg"></div>
+  <div class="overlay"></div>
+  <div class="content">
+    <div class="topbar fadein">
+      <div class="group">
+        <button id="toLobbyBtn">← Explore spaces</button>
+        <button id="toggleSettingsBtn">Sound settings</button>
+      </div>
+      <div class="group">
+        <button id="quietBtn">Just the view</button>
+      </div>
+    </div>
+    <div class="scene-copy fadein" id="sceneCopy">
+      <small class="eyebrow" id="sceneEn"></small>
+      <h2 id="sceneName"></h2>
+      <div class="sub" id="sceneSubtitle"></div>
+      <p id="sceneMessage"></p>
+    </div>
+    <button id="restore">Show controls</button>
+    <aside class="panel hidden" id="panel">
+      <h3>Make yourself comfortable</h3>
+      <p>Gentle, digitally created nature sounds and soft music, including a quiet organ-inspired piece in the cathedral. Adjust each to your comfort, or enjoy the silence.</p>
+      <label>Nature sounds <span class="val" id="natureVal">15%</span></label>
+      <input id="natureVol" type="range" min="0" max="100" value="15">
+      <label>Background music <span class="val" id="musicVal">8%</span></label>
+      <input id="musicVol" type="range" min="0" max="100" value="8">
+      <div class="stack">
+        <button id="toggleNatureBtn">Play / pause nature</button>
+        <button id="toggleMusicBtn">Play / pause music</button>
+        <button id="stopAllBtn">Silence all sounds</button>
+      </div>
+      <div class="stack" style="margin-top:14px">
+        <button id="openJournalBtn">Write what is on your mind</button>
+      </div>
+      <div id="journalWrap" class="hidden" style="margin-top:14px">
+        <textarea id="entry" placeholder="Today, I am feeling…"></textarea>
+        <div class="stack" style="margin-top:10px">
+          <button id="clearEntryBtn">Clear writing</button>
+        </div>
+        <p style="font-size:13px;margin-top:10px">Your writing stays on this page and is not sent to a server.</p>
+      </div>
+      <div class="status" id="status"></div>
+    </aside>
+  </div>
+</section>
+<script>
+const assets = {"hero": "/media/hero.webp", "forest": "/media/forest.webp", "cabin": "/media/cabin.webp", "ocean": "/media/ocean.webp", "chapel": "/media/chapel.webp", "garden": "/media/garden.webp", "night": "/media/night.webp", "forestAudio": "/media/forestAudio.mp3", "cabinAudio": "/media/cabinAudio.mp3", "oceanAudio": "/media/oceanAudio.mp3", "chapelAudio": "/media/chapelAudio.mp3", "gardenAudio": "/media/gardenAudio.mp3", "nightAudio": "/media/nightAudio.mp3", "musicAudio": "/media/musicAudio.mp3", "cathedral": "/media/cathedral.webp", "organAudio": "/media/organAudio.mp3"};
+const rooms = [{"name": "The Quiet Forest", "en": "THE FOREST", "subtitle": "A place to slow down and find clarity", "message": "You do not need to find every answer today. Breathe at your own pace and enjoy the quiet of the forest.", "visual": "forest", "sound": "forestAudio"}, {"name": "The Cozy Cabin", "en": "THE CABIN", "subtitle": "Shelter in the gentle rain and firelight", "message": "Listen to the rain beyond the window and enjoy the warmth of the fire. Give yourself a little time to rest.", "visual": "cabin", "sound": "cabinAudio"}, {"name": "The Peaceful Shore", "en": "THE OCEAN", "subtitle": "Let your thoughts drift with the tide", "message": "Like the waves, feelings can come and go. There is nothing you need to change in this moment.", "visual": "ocean", "sound": "oceanAudio"}, {"name": "The Prayer Chapel", "en": "THE CHAPEL", "subtitle": "A quiet place to bring your heart before God", "message": "Lord, I bring my heart before You today. Grant me Your peace and a place to rest.", "visual": "chapel", "sound": "chapelAudio"}, {"name": "The Garden of Hope", "en": "THE GARDEN", "subtitle": "A gentle space for renewed hope", "message": "Even the smallest step matters. Offer yourself a little kindness today.", "visual": "garden", "sound": "gardenAudio"}, {"name": "The Starlit Hill", "en": "THE NIGHT", "subtitle": "A peaceful ending to your day", "message": "You have made it through today. Leave tomorrow for tomorrow, and rest in the stillness of the night.", "visual": "night", "sound": "nightAudio"}, {"name": "The Sacred Cathedral", "en": "CATHOLIC SANCTUARY", "subtitle": "A place of sacred stillness, wonder and prayer", "message": "May the quiet beauty of this place remind you of the mystery of grace. You are welcome to sit in silence, pray, or simply listen.", "visual": "cathedral", "sound": "organAudio"}].map(r => ({...r, image: assets[r.visual], audio: assets[r.sound]}));
+const $ = sel => document.getElementById(sel);
+const nature = new Audio();
+const music = new Audio(assets.musicAudio);
+[nature,music].forEach(a => { a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline',''); });
+function show(id){ ['gate','lobby','scene'].forEach(key => $(key).classList.toggle('hidden', key !== id)); }
+function setBackground(el, image){ el.style.backgroundImage = `url('${image}')`; }
+function updateVolume(){
+  const n = +$('natureVol').value / 100;
+  const m = +$('musicVol').value / 100;
+  nature.volume = n;
+  music.volume = m;
+  $('natureVal').textContent = Math.round(n*100) + '%';
+  $('musicVal').textContent = Math.round(m*100) + '%';
+}
+async function tryPlay(audioObj){
+  try { await audioObj.play(); $('status').textContent = ''; }
+  catch(err) { $('status').textContent = 'Your browser may have blocked playback. Open sound settings and tap play again.'; $('panel').classList.remove('hidden'); }
+}
+function stopAll(){ nature.pause(); music.pause(); }
+function home(){ stopAll(); music.src=assets.musicAudio; show('gate'); $('panel').classList.add('hidden'); }
+function lobby(){ stopAll(); show('lobby'); $('panel').classList.add('hidden'); }
+async function chooseRoom(index){
+ if(paidMode){await refreshAccess();if(!admitted){home();return;}}
+  const room = rooms[index];
+  setBackground($('sceneBg'), room.image);
+  $('sceneEn').textContent = room.en;
+  $('sceneName').textContent = room.name;
+  $('sceneSubtitle').textContent = room.subtitle;
+  $('sceneMessage').textContent = room.message;
+  $('scene').classList.remove('quiet');
+  $('panel').classList.add('hidden');
+  show('scene');
+  stopAll();
+  const sacred = room.visual === 'cathedral';
+  nature.src = sacred ? assets.chapelAudio : room.audio;
+  music.src = sacred ? assets.organAudio : assets.musicAudio;
+  $('toggleNatureBtn').hidden = sacred;
+  $('natureVol').disabled = sacred;
+  updateVolume();
+  if (!sacred) tryPlay(nature);
+  tryPlay(music);
+}
+window.chooseRoom = chooseRoom;
+function renderCards(){
+  $('cards').innerHTML = rooms.map((room, index) => `
+    <button class="card fadein" onclick="chooseRoom(${index})">
+      <div class="thumb" style="background-image:url('${room.image}')"></div>
+      <div class="meta">
+        <h3>${room.name}</h3>
+        <small>${room.en}</small>
+        <p>${room.subtitle}</p>
+        <span>Step inside →</span>
+      </div>
+    </button>
+  `).join('');
+}
+function toggleSettings(){ $('panel').classList.toggle('hidden'); }
+function toggleAudio(a){ if (a.paused) tryPlay(a); else a.pause(); }
+function quiet(on){ $('scene').classList.toggle('quiet', on); if (on) $('panel').classList.add('hidden'); }
+let paidMode=false, admitted=false;
+async function refreshAccess(){try{const r=await fetch('/api/access',{cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();paidMode=x.paidMode;admitted=x.admitted;$('buyBtn').hidden=!paidMode||admitted;$('enterBtn').disabled=paidMode&&!admitted;$('passStatus').textContent=paidMode?(admitted?'Your pass is active.':'A pass is required to enter.'):'Free preview — no payment required.';}catch(e){$('passStatus').textContent='Access status unavailable. Please reload.';$('enterBtn').disabled=true;}}
+$('enterBtn').disabled=true;refreshAccess();
+$('enterBtn').addEventListener('click', async()=>{await refreshAccess();if(!paidMode||admitted){if(!$('enterBtn').disabled)lobby();}});
+$('buyBtn').addEventListener('click',async()=>{try{$('buyBtn').disabled=true;const r=await fetch('/api/checkout',{method:'POST'});const x=await r.json();if(!r.ok||!x.url)throw Error();location.href=x.url;}catch(e){$('passStatus').textContent='Checkout unavailable. Please try again.';$('buyBtn').disabled=false;}});
+
+$('previewSoundBtn').addEventListener('click', async ()=>{ updateVolume(); if(music.paused) { try { await music.play(); } catch(e) { $('previewSoundBtn').textContent='Tap to retry music'; } } else { music.pause(); } });
+$('backHomeBtn').addEventListener('click', home);
+$('toLobbyBtn').addEventListener('click', lobby);
+$('toggleSettingsBtn').addEventListener('click', toggleSettings);
+$('quietBtn').addEventListener('click', ()=> quiet(true));
+$('restore').addEventListener('click', ()=> quiet(false));
+$('toggleNatureBtn').addEventListener('click', ()=> toggleAudio(nature));
+$('toggleMusicBtn').addEventListener('click', ()=> toggleAudio(music));
+$('stopAllBtn').addEventListener('click', stopAll);
+$('natureVol').addEventListener('input', updateVolume);
+$('musicVol').addEventListener('input', updateVolume);
+$('openJournalBtn').addEventListener('click', ()=> $('journalWrap').classList.toggle('hidden'));
+$('clearEntryBtn').addEventListener('click', ()=> $('entry').value = '');
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden) { nature.pause(); music.pause(); } });
+setBackground($('gateBg'), assets.hero);
+setBackground($('lobbyBg'), assets.hero);
+renderCards();
+updateVolume();
+</script>
+<script defer src="/_vercel/insights/script.js"></script></body>
+</html>
