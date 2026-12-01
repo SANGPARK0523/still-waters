@@ -65,7 +65,7 @@ input[type=range]{width:100%;accent-color:#dfcca4}
 .panel .stack{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--line);padding:12px;background:rgba(255,255,255,.07);color:var(--text);resize:vertical}
 .status{min-height:1.3em;font-size:13px;color:#f6ddac;margin-top:10px}
-.quiet .topbar,.quiet .scene-copy,.quiet .panel{display:none !important}
+.quiet #presenceDisplay,.quiet .topbar,.quiet .scene-copy,.quiet .panel{display:none !important}
 #restore{display:none;position:absolute;right:18px;bottom:18px;z-index:5}
 .quiet #restore{display:inline-flex}
 .fadein{animation:fadeIn .7s ease both}
@@ -112,7 +112,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
   </div>
 </section>
 <section id="scene" class="screen hidden">
-  <div class="bg" id="sceneBg"></div>
+  <div class="bg" id="sceneBg"></div><video id="sceneVideo" muted loop playsinline hidden style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
   <div class="overlay"></div>
   <div class="content">
     <div class="topbar fadein">
@@ -121,10 +121,10 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
         <button id="toggleSettingsBtn">Sound settings</button>
       </div>
       <div class="group">
-        <button id="quietBtn">Just the view</button>
+        <button id="presenceBtn" aria-pressed="false">Join shared silence</button><button id="quietBtn">Just the view</button>
       </div>
     </div>
-    <div class="scene-copy fadein" id="sceneCopy">
+    <div id="presenceDisplay" aria-live="polite" style="position:absolute;right:24px;bottom:24px;max-width:45%;text-align:right;pointer-events:none" hidden></div><div class="scene-copy fadein" id="sceneCopy">
       <small class="eyebrow" id="sceneEn"></small>
       <h2 id="sceneName"></h2>
       <div class="sub" id="sceneSubtitle"></div>
@@ -157,9 +157,11 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
     </aside>
   </div>
 </section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script><script src="/sw2.js"></script>
 <script>
 const assets = {"hero": "/media/hero.webp", "forest": "/media/forest.webp", "cabin": "/media/cabin.webp", "ocean": "/media/ocean.webp", "chapel": "/media/chapel.webp", "garden": "/media/garden.webp", "night": "/media/night.webp", "forestAudio": "/media/forestAudio.mp3", "cabinAudio": "/media/cabinAudio.mp3", "oceanAudio": "/media/oceanAudio.mp3", "chapelAudio": "/media/chapelAudio.mp3", "gardenAudio": "/media/gardenAudio.mp3", "nightAudio": "/media/nightAudio.mp3", "musicAudio": "/media/musicAudio.mp3", "cathedral": "/media/cathedral.webp", "organAudio": "/media/organAudio.mp3"};
-const rooms = [{"name": "The Quiet Forest", "en": "THE FOREST", "subtitle": "A place to slow down and find clarity", "message": "You do not need to find every answer today. Breathe at your own pace and enjoy the quiet of the forest.", "visual": "forest", "sound": "forestAudio"}, {"name": "The Cozy Cabin", "en": "THE CABIN", "subtitle": "Shelter in the gentle rain and firelight", "message": "Listen to the rain beyond the window and enjoy the warmth of the fire. Give yourself a little time to rest.", "visual": "cabin", "sound": "cabinAudio"}, {"name": "The Peaceful Shore", "en": "THE OCEAN", "subtitle": "Let your thoughts drift with the tide", "message": "Like the waves, feelings can come and go. There is nothing you need to change in this moment.", "visual": "ocean", "sound": "oceanAudio"}, {"name": "The Prayer Chapel", "en": "THE CHAPEL", "subtitle": "A quiet place to bring your heart before God", "message": "Lord, I bring my heart before You today. Grant me Your peace and a place to rest.", "visual": "chapel", "sound": "chapelAudio"}, {"name": "The Garden of Hope", "en": "THE GARDEN", "subtitle": "A gentle space for renewed hope", "message": "Even the smallest step matters. Offer yourself a little kindness today.", "visual": "garden", "sound": "gardenAudio"}, {"name": "The Starlit Hill", "en": "THE NIGHT", "subtitle": "A peaceful ending to your day", "message": "You have made it through today. Leave tomorrow for tomorrow, and rest in the stillness of the night.", "visual": "night", "sound": "nightAudio"}, {"name": "The Sacred Cathedral", "en": "CATHOLIC SANCTUARY", "subtitle": "A place of sacred stillness, wonder and prayer", "message": "May the quiet beauty of this place remind you of the mystery of grace. You are welcome to sit in silence, pray, or simply listen.", "visual": "cathedral", "sound": "organAudio"}].map(r => ({...r, image: assets[r.visual], audio: assets[r.sound]}));
+let rooms = [{"name": "The Quiet Forest", "en": "THE FOREST", "subtitle": "A place to slow down and find clarity", "message": "You do not need to find every answer today. Breathe at your own pace and enjoy the quiet of the forest.", "visual": "forest", "sound": "forestAudio"}, {"name": "The Cozy Cabin", "en": "THE CABIN", "subtitle": "Shelter in the gentle rain and firelight", "message": "Listen to the rain beyond the window and enjoy the warmth of the fire. Give yourself a little time to rest.", "visual": "cabin", "sound": "cabinAudio"}, {"name": "The Peaceful Shore", "en": "THE OCEAN", "subtitle": "Let your thoughts drift with the tide", "message": "Like the waves, feelings can come and go. There is nothing you need to change in this moment.", "visual": "ocean", "sound": "oceanAudio"}, {"name": "The Prayer Chapel", "en": "THE CHAPEL", "subtitle": "A quiet place to bring your heart before God", "message": "Lord, I bring my heart before You today. Grant me Your peace and a place to rest.", "visual": "chapel", "sound": "chapelAudio"}, {"name": "The Garden of Hope", "en": "THE GARDEN", "subtitle": "A gentle space for renewed hope", "message": "Even the smallest step matters. Offer yourself a little kindness today.", "visual": "garden", "sound": "gardenAudio"}, {"name": "The Starlit Hill", "en": "THE NIGHT", "subtitle": "A peaceful ending to your day", "message": "You have made it through today. Leave tomorrow for tomorrow, and rest in the stillness of the night.", "visual": "night", "sound": "nightAudio"}, {"name": "The Sacred Cathedral", "en": "CATHOLIC SANCTUARY", "subtitle": "A place of sacred stillness, wonder and prayer", "message": "May the quiet beauty of this place remind you of the mystery of grace. You are welcome to sit in silence, pray, or simply listen.", "visual": "cathedral", "sound": "organAudio"}].map(r => ({...r, image: assets[r.visual], audio: assets[r.sound]}));
+const originalRooms = rooms.slice();
 const $ = sel => document.getElementById(sel);
 const nature = new Audio();
 const music = new Audio(assets.musicAudio);
@@ -179,12 +181,15 @@ async function tryPlay(audioObj){
   catch(err) { $('status').textContent = 'Your browser may have blocked playback. Open sound settings and tap play again.'; $('panel').classList.remove('hidden'); }
 }
 function stopAll(){ nature.pause(); music.pause(); }
-function home(){ stopAll(); music.src=assets.musicAudio; show('gate'); $('panel').classList.add('hidden'); }
-function lobby(){ stopAll(); show('lobby'); $('panel').classList.add('hidden'); }
+function leaveScene(){leavePresence();const v=$("sceneVideo");v.pause();v.removeAttribute("src");v.hidden=true;currentRoom=null;}
+function home(){ leaveScene(); stopAll(); music.src=assets.musicAudio; show('gate'); $('panel').classList.add('hidden'); }
+function lobby(){ leaveScene(); stopAll(); show('lobby'); $('panel').classList.add('hidden'); }
 async function chooseRoom(index){
  if(paidMode){await refreshAccess();if(!admitted){home();return;}}
   const room = rooms[index];
+  leaveScene();currentRoom=room; $("presenceBtn").textContent="Join shared silence";$("presenceBtn").setAttribute("aria-pressed","false");
   setBackground($('sceneBg'), room.image);
+  if(room.video){const v=$('sceneVideo');v.src=room.video;v.hidden=false;v.play().catch(()=>{v.hidden=true});}
   $('sceneEn').textContent = room.en;
   $('sceneName').textContent = room.name;
   $('sceneSubtitle').textContent = room.subtitle;
@@ -194,8 +199,9 @@ async function chooseRoom(index){
   show('scene');
   stopAll();
   const sacred = room.visual === 'cathedral';
-  nature.src = sacred ? assets.chapelAudio : room.audio;
-  music.src = sacred ? assets.organAudio : assets.musicAudio;
+  nature.src = room.audio || assets.chapelAudio;
+  music.src = room.music || (sacred ? assets.organAudio : assets.musicAudio);
+  $("natureVol").value=room.nature_volume??15;$("musicVol").value=room.music_volume??8;
   $('toggleNatureBtn').hidden = sacred;
   $('natureVol').disabled = sacred;
   updateVolume();
@@ -206,11 +212,11 @@ window.chooseRoom = chooseRoom;
 function renderCards(){
   $('cards').innerHTML = rooms.map((room, index) => `
     <button class="card fadein" onclick="chooseRoom(${index})">
-      <div class="thumb" style="background-image:url('${room.image}')"></div>
+      <div class="thumb" style="background-image:url('${escapeHtml(room.image)}')"></div>
       <div class="meta">
-        <h3>${room.name}</h3>
-        <small>${room.en}</small>
-        <p>${room.subtitle}</p>
+        <h3>${escapeHtml(room.name)}</h3>
+        <small>${escapeHtml(room.en)}</small>
+        <p>${escapeHtml(room.subtitle)}</p>
         <span>Step inside →</span>
       </div>
     </button>
@@ -243,6 +249,13 @@ setBackground($('gateBg'), assets.hero);
 setBackground($('lobbyBg'), assets.hero);
 renderCards();
 updateVolume();
+let currentRoom=null, presenceChannel=null;
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function safeMedia(value,fallback=''){if(!value)return fallback;try{const u=new URL(value,location.origin);if(u.origin===location.origin&&u.pathname.startsWith('/media/')||u.origin===SW_URL&&u.pathname.startsWith('/storage/v1/object/public/still-waters-media/'))return u.href.replace(/["'()<>\\]/g,c=>encodeURIComponent(c));}catch{}return fallback;}
+async function loadSpaces(){if(!sw)return;try{const {data,error}=await sw.from(swTable).select('*').eq('is_active',true).order('sort_order');if(error)throw error;rooms=data.map(r=>{const base=originalRooms.find(x=>x.visual===r.id)||{};return {...base,...r,visual:r.id,en:base.en||'STILL WATERS',subtitle:r.subtitle||base.subtitle||'',message:r.message||base.message||'',image:safeMedia(r.background_url,base.image||assets.hero),video:safeMedia(r.background_video_url),audio:safeMedia(r.nature_url,base.audio||assets.forestAudio),music:safeMedia(r.music_url,r.id==='cathedral'?assets.organAudio:assets.musicAudio)};});renderCards();}catch(e){console.warn('Using original rooms',e);}}
+function leavePresence(){const ch=presenceChannel;presenceChannel=null;if(ch&&sw)sw.removeChannel(ch);$('presenceDisplay').hidden=true;}
+$('presenceBtn').onclick=()=>{if(presenceChannel){leavePresence();$('presenceBtn').textContent='Join shared silence';$('presenceBtn').setAttribute('aria-pressed','false');return;}if(!sw||!currentRoom){$('presenceBtn').textContent='Shared silence unavailable';return;}const room=currentRoom;const ch=sw.channel(swTopic,{config:{presence:{key:crypto.randomUUID()}}});presenceChannel=ch;$('presenceBtn').textContent='Leave shared silence';$('presenceBtn').setAttribute('aria-pressed','true');$('presenceDisplay').hidden=false;$('presenceDisplay').textContent='Connecting…';ch.on('presence',{event:'sync'},()=>{if(presenceChannel!==ch)return;const peers=swPeers(ch).filter(x=>x.room===room.visual);$('presenceDisplay').textContent=peers.length+' sharing silence (including you) · '+peers.slice(0,20).map(x=>({light:'●',candle:'🕯',star:'✦'}[x.avatar])).join(' ');}).subscribe(async status=>{if(presenceChannel!==ch)return;if(status==='SUBSCRIBED'){const result=await ch.track({room:room.visual,avatar:['light','star','candle'].includes(room.avatar_type)?room.avatar_type:'light'});if(result!=='ok'&&presenceChannel===ch)$('presenceDisplay').textContent='Shared silence unavailable';}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status))$('presenceDisplay').textContent='Shared silence unavailable';});};
+window.addEventListener('pagehide',leavePresence);loadSpaces();
 </script>
 <script defer src="/_vercel/insights/script.js"></script></body>
 </html>
