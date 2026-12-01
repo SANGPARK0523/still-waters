@@ -134,10 +134,10 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
     <aside class="panel hidden" id="panel">
       <h3>Make yourself comfortable</h3>
       <p>Gentle, digitally created nature sounds and soft music, including a quiet organ-inspired piece in the cathedral. Adjust each to your comfort, or enjoy the silence.</p>
-      <label>Nature sounds <span class="val" id="natureVal">15%</span></label>
-      <input id="natureVol" type="range" min="0" max="100" value="15">
-      <label>Background music <span class="val" id="musicVal">8%</span></label>
-      <input id="musicVol" type="range" min="0" max="100" value="8">
+      <label>Nature sounds <span class="val" id="natureVal">25%</span></label>
+      <input id="natureVol" type="range" min="0" max="100" value="25">
+      <label>Background music <span class="val" id="musicVal">30%</span></label>
+      <input id="musicVol" type="range" min="0" max="100" value="30">
       <div class="stack">
         <button id="toggleNatureBtn">Play / pause nature</button>
         <button id="toggleMusicBtn">Play / pause music</button>
@@ -161,6 +161,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
 <script>
 const assets = {"hero": "/media/hero.webp", "forest": "/media/forest.webp", "cabin": "/media/cabin.webp", "ocean": "/media/ocean.webp", "chapel": "/media/chapel.webp", "garden": "/media/garden.webp", "night": "/media/night.webp", "forestAudio": "/media/forestAudio.mp3", "cabinAudio": "/media/cabinAudio.mp3", "oceanAudio": "/media/oceanAudio.mp3", "chapelAudio": "/media/chapelAudio.mp3", "gardenAudio": "/media/gardenAudio.mp3", "nightAudio": "/media/nightAudio.mp3", "musicAudio": "/media/musicAudio.mp3", "cathedral": "/media/cathedral.webp", "organAudio": "/media/organAudio.mp3"};
 let rooms = [{"name": "The Quiet Forest", "en": "THE FOREST", "subtitle": "A place to slow down and find clarity", "message": "You do not need to find every answer today. Breathe at your own pace and enjoy the quiet of the forest.", "visual": "forest", "sound": "forestAudio"}, {"name": "The Cozy Cabin", "en": "THE CABIN", "subtitle": "Shelter in the gentle rain and firelight", "message": "Listen to the rain beyond the window and enjoy the warmth of the fire. Give yourself a little time to rest.", "visual": "cabin", "sound": "cabinAudio"}, {"name": "The Peaceful Shore", "en": "THE OCEAN", "subtitle": "Let your thoughts drift with the tide", "message": "Like the waves, feelings can come and go. There is nothing you need to change in this moment.", "visual": "ocean", "sound": "oceanAudio"}, {"name": "The Prayer Chapel", "en": "THE CHAPEL", "subtitle": "A quiet place to bring your heart before God", "message": "Lord, I bring my heart before You today. Grant me Your peace and a place to rest.", "visual": "chapel", "sound": "chapelAudio"}, {"name": "The Garden of Hope", "en": "THE GARDEN", "subtitle": "A gentle space for renewed hope", "message": "Even the smallest step matters. Offer yourself a little kindness today.", "visual": "garden", "sound": "gardenAudio"}, {"name": "The Starlit Hill", "en": "THE NIGHT", "subtitle": "A peaceful ending to your day", "message": "You have made it through today. Leave tomorrow for tomorrow, and rest in the stillness of the night.", "visual": "night", "sound": "nightAudio"}, {"name": "The Sacred Cathedral", "en": "CATHOLIC SANCTUARY", "subtitle": "A place of sacred stillness, wonder and prayer", "message": "May the quiet beauty of this place remind you of the mystery of grace. You are welcome to sit in silence, pray, or simply listen.", "visual": "cathedral", "sound": "organAudio"}].map(r => ({...r, image: assets[r.visual], audio: assets[r.sound]}));
+const roomMusic = id => id === 'cathedral' ? assets.organAudio : ['forest','cabin','ocean','chapel','garden','night'].includes(id) ? '/media/music-'+id+'.mp3' : assets.musicAudio;
 const originalRooms = rooms.slice();
 const $ = sel => document.getElementById(sel);
 const nature = new Audio();
@@ -168,7 +169,10 @@ const music = new Audio(assets.musicAudio);
 [nature,music].forEach(a => { a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline',''); });
 function show(id){ ['gate','lobby','scene'].forEach(key => $(key).classList.toggle('hidden', key !== id)); }
 function setBackground(el, image){ el.style.backgroundImage = `url('${image}')`; }
+const fadeTimers = new Map();
+function cancelFade(a){clearInterval(fadeTimers.get(a));fadeTimers.delete(a);}
 function updateVolume(){
+  cancelFade(nature);cancelFade(music);
   const n = +$('natureVol').value / 100;
   const m = +$('musicVol').value / 100;
   nature.volume = n;
@@ -177,10 +181,21 @@ function updateVolume(){
   $('musicVal').textContent = Math.round(m*100) + '%';
 }
 async function tryPlay(audioObj){
-  try { await audioObj.play(); $('status').textContent = ''; }
-  catch(err) { $('status').textContent = 'Your browser may have blocked playback. Open sound settings and tap play again.'; $('panel').classList.remove('hidden'); }
+  cancelFade(audioObj);
+  const target=Number($(audioObj===music?'musicVol':'natureVol').value)/100;
+  audioObj.volume=0;
+  const began=performance.now();
+  const timer=setInterval(()=>{
+    if(audioObj.paused)return;
+    const t=Math.min(1,(performance.now()-began)/4000);
+    audioObj.volume=target*t*t*(3-2*t);
+    if(t===1)cancelFade(audioObj);
+  },50);
+  fadeTimers.set(audioObj,timer);
+  try { await audioObj.play(); $('status').textContent=''; }
+  catch(err) { if(fadeTimers.get(audioObj)===timer)cancelFade(audioObj); $('status').textContent='Playback unavailable. Please tap play again.'; $('panel').classList.remove('hidden'); }
 }
-function stopAll(){ nature.pause(); music.pause(); }
+function stopAll(){ [nature,music].forEach(a=>{cancelFade(a);a.pause();}); }
 function leaveScene(){leavePresence();const v=$("sceneVideo");v.pause();v.removeAttribute("src");v.hidden=true;currentRoom=null;}
 function home(){ leaveScene(); stopAll(); music.src=assets.musicAudio; show('gate'); $('panel').classList.add('hidden'); }
 function lobby(){ leaveScene(); stopAll(); show('lobby'); $('panel').classList.add('hidden'); }
@@ -200,8 +215,8 @@ async function chooseRoom(index){
   stopAll();
   const sacred = room.visual === 'cathedral';
   nature.src = room.audio || assets.chapelAudio;
-  music.src = room.music || (sacred ? assets.organAudio : assets.musicAudio);
-  $("natureVol").value=room.nature_volume??15;$("musicVol").value=room.music_volume??8;
+  music.src = room.music || roomMusic(room.visual);
+  $("natureVol").value=room.nature_volume??25;$("musicVol").value=room.music_volume??30;
   $('toggleNatureBtn').hidden = sacred;
   $('natureVol').disabled = sacred;
   updateVolume();
@@ -223,15 +238,15 @@ function renderCards(){
   `).join('');
 }
 function toggleSettings(){ $('panel').classList.toggle('hidden'); }
-function toggleAudio(a){ if (a.paused) tryPlay(a); else a.pause(); }
+function toggleAudio(a){ if (a.paused) tryPlay(a); else {cancelFade(a);a.pause();} }
 function quiet(on){ $('scene').classList.toggle('quiet', on); if (on) $('panel').classList.add('hidden'); }
 let paidMode=false, admitted=false;
 async function refreshAccess(){try{const r=await fetch('/api/access',{cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();paidMode=x.paidMode;admitted=x.admitted;$('buyBtn').hidden=!paidMode||admitted;$('enterBtn').disabled=paidMode&&!admitted;$('passStatus').textContent=paidMode?(admitted?'Your pass is active.':'A pass is required to enter.'):'Free preview — no payment required.';}catch(e){$('passStatus').textContent='Access status unavailable. Please reload.';$('enterBtn').disabled=true;}}
 $('enterBtn').disabled=true;refreshAccess();
-$('enterBtn').addEventListener('click', async()=>{await refreshAccess();if(!paidMode||admitted){if(!$('enterBtn').disabled)lobby();}});
+$('enterBtn').addEventListener('click', async()=>{await refreshAccess();if(!paidMode||admitted){if(!$('enterBtn').disabled){lobby();music.src=assets.musicAudio; $('musicVol').value=30;updateVolume();tryPlay(music);}}});
 $('buyBtn').addEventListener('click',async()=>{try{$('buyBtn').disabled=true;const r=await fetch('/api/checkout',{method:'POST'});const x=await r.json();if(!r.ok||!x.url)throw Error();location.href=x.url;}catch(e){$('passStatus').textContent='Checkout unavailable. Please try again.';$('buyBtn').disabled=false;}});
 
-$('previewSoundBtn').addEventListener('click', async ()=>{ updateVolume(); if(music.paused) { try { await music.play(); } catch(e) { $('previewSoundBtn').textContent='Tap to retry music'; } } else { music.pause(); } });
+$('previewSoundBtn').addEventListener('click', async ()=>{ updateVolume(); if(music.paused) { try { await tryPlay(music); } catch(e) { $('previewSoundBtn').textContent='Tap to retry music'; } } else { music.pause(); } });
 $('backHomeBtn').addEventListener('click', home);
 $('toLobbyBtn').addEventListener('click', lobby);
 $('toggleSettingsBtn').addEventListener('click', toggleSettings);
@@ -244,7 +259,7 @@ $('natureVol').addEventListener('input', updateVolume);
 $('musicVol').addEventListener('input', updateVolume);
 $('openJournalBtn').addEventListener('click', ()=> $('journalWrap').classList.toggle('hidden'));
 $('clearEntryBtn').addEventListener('click', ()=> $('entry').value = '');
-document.addEventListener('visibilitychange', ()=>{ if (document.hidden) { nature.pause(); music.pause(); } });
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden) { stopAll(); } });
 setBackground($('gateBg'), assets.hero);
 setBackground($('lobbyBg'), assets.hero);
 renderCards();
@@ -252,7 +267,7 @@ updateVolume();
 let currentRoom=null, presenceChannel=null;
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function safeMedia(value,fallback=''){if(!value)return fallback;try{const u=new URL(value,location.origin);if(u.origin===location.origin&&u.pathname.startsWith('/media/')||u.origin===SW_URL&&u.pathname.startsWith('/storage/v1/object/public/still-waters-media/'))return u.href.replace(/["'()<>\\]/g,c=>encodeURIComponent(c));}catch{}return fallback;}
-async function loadSpaces(){if(!sw)return;try{const {data,error}=await sw.from(swTable).select('*').eq('is_active',true).order('sort_order');if(error)throw error;rooms=data.map(r=>{const base=originalRooms.find(x=>x.visual===r.id)||{};return {...base,...r,visual:r.id,en:base.en||'STILL WATERS',subtitle:r.subtitle||base.subtitle||'',message:r.message||base.message||'',image:safeMedia(r.background_url,base.image||assets.hero),video:safeMedia(r.background_video_url),audio:safeMedia(r.nature_url,base.audio||assets.forestAudio),music:safeMedia(r.music_url,r.id==='cathedral'?assets.organAudio:assets.musicAudio)};});renderCards();}catch(e){console.warn('Using original rooms',e);}}
+async function loadSpaces(){if(!sw)return;try{const {data,error}=await sw.from(swTable).select('*').eq('is_active',true).order('sort_order');if(error)throw error;rooms=data.map(r=>{const base=originalRooms.find(x=>x.visual===r.id)||{};return {...base,...r,visual:r.id,en:base.en||'STILL WATERS',subtitle:r.subtitle||base.subtitle||'',message:r.message||base.message||'',image:safeMedia(r.background_url,base.image||assets.hero),video:safeMedia(r.background_video_url),audio:safeMedia(r.nature_url,base.audio||assets.forestAudio),music:safeMedia(r.music_url,roomMusic(r.id))};});renderCards();}catch(e){console.warn('Using original rooms',e);}}
 function leavePresence(){const ch=presenceChannel;presenceChannel=null;if(ch&&sw)sw.removeChannel(ch);$('presenceDisplay').hidden=true;}
 $('presenceBtn').onclick=()=>{if(presenceChannel){leavePresence();$('presenceBtn').textContent='Join shared silence';$('presenceBtn').setAttribute('aria-pressed','false');return;}if(!sw||!currentRoom){$('presenceBtn').textContent='Shared silence unavailable';return;}const room=currentRoom;const ch=sw.channel(swTopic,{config:{presence:{key:crypto.randomUUID()}}});presenceChannel=ch;$('presenceBtn').textContent='Leave shared silence';$('presenceBtn').setAttribute('aria-pressed','true');$('presenceDisplay').hidden=false;$('presenceDisplay').textContent='Connecting…';ch.on('presence',{event:'sync'},()=>{if(presenceChannel!==ch)return;const peers=swPeers(ch).filter(x=>x.room===room.visual);$('presenceDisplay').textContent=peers.length+' sharing silence (including you) · '+peers.slice(0,20).map(x=>({light:'●',candle:'🕯',star:'✦'}[x.avatar])).join(' ');}).subscribe(async status=>{if(presenceChannel!==ch)return;if(status==='SUBSCRIBED'){const result=await ch.track({room:room.visual,avatar:['light','star','candle'].includes(room.avatar_type)?room.avatar_type:'light'});if(result!=='ok'&&presenceChannel===ch)$('presenceDisplay').textContent='Shared silence unavailable';}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status))$('presenceDisplay').textContent='Shared silence unavailable';});};
 window.addEventListener('pagehide',leavePresence);loadSpaces();
