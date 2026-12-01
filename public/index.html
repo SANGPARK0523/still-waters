@@ -121,7 +121,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
         <button class="primary" id="enterBtn">Enter the sanctuary</button>
         <button id="buyBtn" hidden>Buy a 24-hour pass</button><button id="previewSoundBtn">Preview / pause music</button>
       </div>
-      <p><a href="/about.html">About &amp; access</a> &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a></p><details class="space-directory"><summary>Explore our seven peaceful spaces</summary><ul><li><a href="/forest.html">The Quiet Forest</a></li><li><a href="/cabin.html">The Cozy Cabin</a></li><li><a href="/ocean.html">The Peaceful Shore</a></li><li><a href="/chapel.html">The Prayer Chapel</a></li><li><a href="/garden.html">The Garden of Hope</a></li><li><a href="/night.html">The Starlit Hill</a></li><li><a href="/cathedral.html">The Sacred Cathedral</a></li></ul></details><div class="notice">This sanctuary is not a substitute for professional care. In Canada, call 911 for immediate danger or call or text 988 for suicide crisis support. Elsewhere, contact your local emergency or crisis service.</div>
+      <p><a href="/about.html">About &amp; access</a> &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/contact.html">Contact</a></p><details class="space-directory"><summary>Explore our seven peaceful spaces</summary><ul><li><a href="/forest.html">The Quiet Forest</a></li><li><a href="/cabin.html">The Cozy Cabin</a></li><li><a href="/ocean.html">The Peaceful Shore</a></li><li><a href="/chapel.html">The Prayer Chapel</a></li><li><a href="/garden.html">The Garden of Hope</a></li><li><a href="/night.html">The Starlit Hill</a></li><li><a href="/cathedral.html">The Sacred Cathedral</a></li></ul></details><div class="notice">This sanctuary is not a substitute for professional care. In Canada, call 911 for immediate danger or call or text 988 for suicide crisis support. Elsewhere, contact your local emergency or crisis service.</div>
     </div>
   </div>
 </section>
@@ -177,7 +177,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
       <h2 id="journalTitle">A quiet place to write</h2><p id="journalPrompt"></p>
       <div class="journal-choices" role="group" aria-label="Choose writing type">
         <button type="button" id="privateChoice" aria-pressed="true"><span aria-hidden="true">🔒</span><strong>Private Reflection</strong><small>Just for you</small></button>
-        <button type="button" id="shareChoice" aria-pressed="false"><span aria-hidden="true">♡</span><strong>Share Your Heart</strong><small>Temporarily unavailable</small></button>
+        <button type="button" id="shareChoice" aria-pressed="false"><span aria-hidden="true">♡</span><strong>Share Your Heart</strong><small>Share with Still Waters</small></button>
       </div>
       <section id="privateWriting" aria-label="Private Reflection">
         <p>Your thoughts. Your space. Just for you.</p>
@@ -187,7 +187,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
         <div class="stack"><button id="clearEntryBtn">Clear writing</button><button id="downloadEntryBtn">Download my writing</button></div>
         <p id="journalStatus" role="status" class="journal-note"></p>
       </section>
-      <section id="shareHeart" aria-label="Share Your Heart" hidden><p>We are preparing a privacy contact and safe message handling before opening this inbox. Sending is temporarily unavailable. You can still write privately using Private Reflection.</p><p><a href="/privacy.html" target="_blank" rel="noopener noreferrer">Read our draft privacy notice</a></p><textarea id="shareEntry" hidden disabled></textarea><input type="checkbox" id="shareConsent" hidden disabled><button id="shareSend" disabled>Sending temporarily unavailable</button><p id="shareStatus" role="status"></p></section>
+      <section id="shareHeart" aria-label="Share Your Heart" hidden><p>Share only what you wish to send to the operator. Other visitors cannot read it. Please avoid names, contact details and other identifying information.</p><p class="journal-note">Messages are routinely removed from the active inbox after 30 days. No response is guaranteed. This is not counselling or emergency care; for immediate danger contact local emergency services. In Canada or the US, call or text 988 for suicide crisis support. <a href="/privacy.html" target="_blank" rel="noopener noreferrer">Privacy notice</a>.</p><label for="shareEntry">Your message (up to 2,000 characters)</label><textarea id="shareEntry" maxlength="2000" placeholder="Write only what you wish to share…"></textarea><label><input type="checkbox" id="shareConsent"> I agree to send this message to the operator.</label><button id="shareSend" disabled>Send message</button><p id="shareStatus" role="status" style="overflow-wrap:anywhere"></p><div id="heartReceipt" hidden><p class="journal-note">Save this private code to check a reply or delete your message. Anyone with the code can check the reply. It cannot be recovered.</p><input id="heartCode" readonly aria-label="Private message code" style="width:100%;font:14px monospace;background:#26382f;color:#eee8db;padding:10px;border:1px solid #77877d;border-radius:8px"><button type="button" id="heartCopy">Copy code</button></div><p><a href="/contact.html" target="_blank" rel="noopener noreferrer" style="color:#e5d4ad">Check a reply or request privacy help</a></p></section>
       <div class="stack"><button class="primary" id="finishJournalBtn">Return to stillness</button></div>
     </dialog>
   </div>
@@ -300,16 +300,17 @@ const roomPrompts={forest:'What feels heavy right now? What would you like to se
 function setJournalMode(mode){const isPrivate=mode==='private';$('privateWriting').hidden=!isPrivate;$('shareHeart').hidden=isPrivate;$('privateChoice').setAttribute('aria-pressed',String(isPrivate));$('shareChoice').setAttribute('aria-pressed',String(!isPrivate));}
 $('privateChoice').onclick=()=>setJournalMode('private');
 $('shareChoice').onclick=()=>setJournalMode('share');
-$('openJournalBtn').onclick=()=>{if(!currentRoom)return;$('panel').classList.add('hidden');$('journalPrompt').textContent=roomPrompts[currentRoom.visual]||'Take your time. Write whatever is on your mind.';$('entry').value=privateNotes.get(currentRoom.visual)||'';$('journalStatus').textContent='';setJournalMode('private');$('shareEntry').value='';$('shareConsent').checked=false;$('shareStatus').textContent='';$('shareSend').disabled=true;$('journalWrap').showModal();};
+$('openJournalBtn').onclick=()=>{if(!currentRoom)return;$('panel').classList.add('hidden');$('journalPrompt').textContent=roomPrompts[currentRoom.visual]||'Take your time. Write whatever is on your mind.';$('entry').value=privateNotes.get(currentRoom.visual)||'';$('journalStatus').textContent='';setJournalMode('private');$('shareEntry').value='';$('shareConsent').checked=false;$('shareStatus').textContent='';$('heartReceipt').hidden=true;$('heartCode').value='';$('shareSend').disabled=true;$('journalWrap').showModal();};
 $('entry').oninput=()=>{if(currentRoom)privateNotes.set(currentRoom.visual,$('entry').value);};
 $('clearEntryBtn').onclick=()=>{if(!$('entry').value||confirm('Clear this private writing?')){$('entry').value='';if(currentRoom)privateNotes.delete(currentRoom.visual);$('journalStatus').textContent='Writing cleared.';}};
-$('closeJournalBtn').onclick=$('finishJournalBtn').onclick=()=> $('journalWrap').close();
+$('closeJournalBtn').onclick=$('finishJournalBtn').onclick=()=>{if(!shareBusy)$('journalWrap').close();};$('journalWrap').addEventListener('cancel',e=>{if(shareBusy)e.preventDefault();});
 $('downloadEntryBtn').onclick=()=>{if(!$('entry').value.trim()){$('journalStatus').textContent='There is nothing to download yet.';return;}const u=URL.createObjectURL(new Blob([$('entry').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='still-waters-private-note.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$('journalStatus').textContent='Your note is saved to your device, not to Still Waters.';};
 
 let shareBusy=false;
-function shareReady(){ $('shareSend').disabled=true; }
+function shareReady(){ $('shareSend').disabled=shareBusy||!$('shareEntry').value.trim()||!$('shareConsent').checked||!currentRoom; }
 $('shareEntry').oninput=$('shareConsent').onchange=shareReady;
-$('shareSend').onclick=()=>{};
+$('shareSend').onclick=async()=>{if(shareBusy||!currentRoom||!$('shareConsent').checked||!$('shareEntry').value.trim())return;shareBusy=true;shareReady();const room=currentRoom.visual,body=$('shareEntry').value.trim();$('shareStatus').textContent='Sending…';$('heartReceipt').hidden=true;$('heartCode').value='';try{const code=crypto.randomUUID();const {error}=await sw.rpc('sw_contact_send',{p_category:'heart',p_room:room,p_body:body,p_code:code,p_consent:true});if(error)throw error;$('shareStatus').textContent='Your message has been received.';$('heartCode').value=code;$('heartReceipt').hidden=false;$('shareEntry').value='';$('shareConsent').checked=false;}catch{$('shareStatus').textContent='Unable to confirm delivery. Please try again later.';}finally{shareBusy=false;shareReady();}};
+$('heartCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('heartCode').value);$('shareStatus').textContent='Code copied. Keep it somewhere private.';}catch{$('heartCode').select();$('shareStatus').textContent='Select and copy the code manually.';}};
 
 document.addEventListener('visibilitychange', ()=>{ if (document.hidden) { stopAll(); } });
 setBackground($('gateBg'), assets.hero);
