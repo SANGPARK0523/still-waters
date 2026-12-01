@@ -65,7 +65,7 @@ input[type=range]{width:100%;accent-color:#dfcca4}
 .panel .stack{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--line);padding:12px;background:rgba(255,255,255,.07);color:var(--text);resize:vertical}
 .status{min-height:1.3em;font-size:13px;color:#f6ddac;margin-top:10px}
-.quiet .topbar,.quiet .scene-copy,.quiet .panel{display:none !important}
+.quiet #presenceDisplay,.quiet .topbar,.quiet .scene-copy,.quiet .panel{display:none !important}
 #restore{display:none;position:absolute;right:18px;bottom:18px;z-index:5}
 .quiet #restore{display:inline-flex}
 .fadein{animation:fadeIn .7s ease both}
@@ -77,7 +77,32 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
   .panel{top:auto;bottom:18px;left:18px;right:18px;width:auto;max-height:65dvh;overflow:auto}
 }
 #scene .overlay{background:linear-gradient(180deg,#0005,transparent 22%,transparent 65%,#0005)}.quiet .overlay{display:none}.scene-copy{background:rgba(12,20,18,.40);max-width:560px;padding:18px}.scene-copy h2{font-size:clamp(28px,4vw,44px)}@media(prefers-reduced-motion:reduce){.fadein{animation:none}}
-#scene .bg{transition:transform 3s ease} @media(prefers-reduced-motion:no-preference){#scene:not(.hidden) .bg{animation:enterScene 4s ease-out both}@keyframes enterScene{from{transform:scale(1.07)}to{transform:scale(1.02)}}}</style>
+#scene .bg{transition:transform 3s ease} @media(prefers-reduced-motion:no-preference){#scene:not(.hidden) .bg{animation:enterScene 4s ease-out both}@keyframes enterScene{from{transform:scale(1.07)}to{transform:scale(1.02)}}}
+#ambientPresence{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.ambient-peer{position:absolute;width:var(--sz);height:var(--sz);transform:translate(-50%,-50%);color:var(--tone);opacity:0;transition:opacity 1.6s ease;filter:drop-shadow(0 0 5px currentColor)}
+.ambient-peer.visible{opacity:.72}.ambient-peer.mine.visible{opacity:.95}.ambient-peer::before,.ambient-peer::after{content:'';position:absolute;display:block}
+.ambient-peer::before{inset:28%;border-radius:50%;background:currentColor;box-shadow:0 0 12px 4px currentColor;animation:ambientBreathe 5s ease-in-out infinite alternate;animation-delay:var(--delay)}
+.ambient-peer.candle::before,.ambient-peer.lantern::before{inset:4% 35% 48%;border-radius:65% 35% 60% 40%;background:#ffe2a0;box-shadow:0 0 9px 3px #e5a14d}
+.ambient-peer.candle::after{inset:53% 38% 0;background:linear-gradient(90deg,#a58a61,#e7d1a4,#9b7b55);border-radius:2px}.ambient-peer.lantern::after{inset:35% 20% 0;border:1px solid #b29462;border-radius:3px;background:#f2bf6455}
+.ambient-peer.star::before{inset:12%;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);border-radius:0}.ambient-peer.water::before{inset:43% 0 42%;box-shadow:0 0 8px 2px currentColor}.ambient-peer.firefly::before{inset:35%;}
+@keyframes ambientBreathe{from{opacity:.6;transform:scale(.88)}to{opacity:1;transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.ambient-peer,.ambient-peer::before{animation:none;transition:none}}
+@media(max-width:720px){#presenceDisplay{bottom:8px!important;right:12px!important;max-width:90%!important;font-size:12px}}
+
+#scene .topbar{position:relative;z-index:3}.scene-copy{position:relative;z-index:2}#presenceDisplay{z-index:3;background:#101715a8;padding:6px 10px;border-radius:12px}#ambientPresence{z-index:1}.ambient-peer{transition:opacity .8s ease;filter:drop-shadow(0 0 5px currentColor)}.ambient-peer.visible{opacity:.88}.ambient-peer.mine.visible{opacity:1}.ambient-peer.mine::after{outline:none}.ambient-peer.star::before{inset:8%;background:#f7faff;box-shadow:none}.ambient-peer.star{filter:drop-shadow(0 0 4px #b9d8ff) drop-shadow(0 0 9px #b9d8ff)}.ambient-peer.firefly::before{inset:25%;box-shadow:0 0 9px 3px currentColor}.ambient-peer.water::before{inset:42% 0 39%;}.ambient-peer.mine{filter:drop-shadow(0 0 6px currentColor) drop-shadow(0 0 9px currentColor)}.ambient-peer.arrival{animation:arrivalGlow 1.4s ease-out both}@keyframes arrivalGlow{0%{transform:translate(-50%,-50%) scale(.45)}35%{transform:translate(-50%,-50%) scale(1.35)}100%{transform:translate(-50%,-50%) scale(1)}}
+#journalWrap{width:min(560px,92vw);max-height:88dvh;overflow:auto;border:1px solid #a9a58c66;border-radius:24px;background:#182823;color:var(--text);padding:24px;box-shadow:0 20px 70px #0007}#journalWrap::backdrop{background:#081411a8;backdrop-filter:blur(5px)}#journalWrap h2{font:32px Georgia,serif;margin:12px 0}#journalWrap p{line-height:1.65;color:var(--muted)}#journalWrap label{display:block;margin:16px 0 8px}#journalWrap textarea{min-height:180px;background:#ffffff0b}#journalWrap .stack{display:flex;flex-wrap:wrap;gap:8px}#journalWrap .journal-note{font-size:13px}.journal-head{display:flex;align-items:center;justify-content:space-between}#closeJournalBtn{padding:6px 13px;font-size:20px}@media(prefers-reduced-motion:reduce){.ambient-peer.arrival{animation:none}}
+@media(max-width:720px){#scene .content{padding:14px;gap:28px}.topbar button{font-size:12px;padding:8px 10px}.scene-copy{margin-bottom:35px;max-width:100%;padding:14px}.scene-copy h2{font-size:28px}.scene-copy p{font-size:13px;line-height:1.5}.scene-copy .sub{font-size:15px}.scene-copy small{font-size:10px}}
+
+#journalWrap .journal-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}#journalWrap .journal-choices button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px;border-radius:14px;white-space:normal;line-height:1.3;min-width:0;background:#1c2c26;border:1px solid #52635a;color:#f2eadb;text-align:center}#journalWrap .journal-choices button[aria-pressed="true"]{background:#35463c;border-color:#e5d4ad;box-shadow:inset 0 0 0 1px #e5d4ad}#journalWrap .journal-choices span{font-size:24px;color:#e5d4ad}#journalWrap .journal-choices small{font-size:12px;color:#c5ccc4}#journalWrap [hidden]{display:none!important}#journalWrap #shareHeart textarea{min-height:130px}#journalWrap #finishJournalBtn{margin-top:12px}#journalWrap #shareHeart p{font-size:14px}#journalWrap #shareHeart input[type=checkbox]{width:auto} @media(max-width:380px){#journalWrap .journal-choices button{font-size:13px;padding:10px 5px}}
+</style>
+<style>
+.ambient-peer.seated-candle{transform:translate(-50%,-100%);filter:drop-shadow(0 0 3px #e6ac65);isolation:isolate}
+.ambient-peer.seated-candle::before{inset:8% 38% 46%;border-radius:65% 35% 55% 45%;background:linear-gradient(#fff9d9,#ffd08a 65%,#b46e33);box-shadow:0 0 5px 2px #ffbc6b66;animation:seatFlame 4s ease-in-out infinite alternate;animation-delay:var(--delay);transform-origin:50% 100%}
+.ambient-peer.seated-candle::after{inset:56% 35% 2%;border-radius:1px 1px 3px 3px;background:linear-gradient(90deg,#937656,#d7c19b 55%,#a88a62);box-shadow:0 2px 3px #0007}
+.ambient-peer.seated-candle.mine.arrival{animation:seatArrival 1.5s ease-out both}.ambient-peer.seated-candle.mine{filter:drop-shadow(0 0 5px #ffce89)}
+@keyframes seatFlame{from{transform:scale(.93,.95);opacity:.86}to{transform:scale(1.04,1.08);opacity:1}}@keyframes seatArrival{from{transform:translate(-50%,-100%) scale(.7);opacity:0}to{transform:translate(-50%,-100%) scale(1);opacity:1}}
+#farewell{width:min(480px,90vw);max-height:90dvh;overflow:auto;border:1px solid #d4c5a44d;border-radius:24px;background:#172620f5;color:var(--text);padding:clamp(24px,5vw,38px);text-align:center;box-shadow:0 20px 70px #0007}#farewell::backdrop{background:#101b1766;backdrop-filter:blur(5px)}#farewell h2{font:clamp(25px,5vw,36px) Georgia,serif;margin:18px 0}#farewell p{line-height:1.8;color:var(--muted)}#farewell .actions{justify-content:center}#farewell[open]{animation:fadeIn .6s ease both}
+@media(prefers-reduced-motion:reduce){.ambient-peer.seated-candle::before,.ambient-peer.seated-candle.mine.arrival,#farewell[open]{animation:none}}
+</style>
 </head>
 <body>
 <section id="gate" class="screen">
@@ -94,7 +119,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
         <button class="primary" id="enterBtn">Enter the sanctuary</button>
         <button id="buyBtn" hidden>Buy a 24-hour pass</button><button id="previewSoundBtn">Preview / pause music</button>
       </div>
-      <p><a href="/about.html">About, privacy &amp; access</a></p><div class="notice">This sanctuary is not a substitute for professional care. In Canada, call 911 for immediate danger or call or text 988 for suicide crisis support. Elsewhere, contact your local emergency or crisis service.</div>
+      <p><a href="/about.html">About &amp; access</a> &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a></p><div class="notice">This sanctuary is not a substitute for professional care. In Canada, call 911 for immediate danger or call or text 988 for suicide crisis support. Elsewhere, contact your local emergency or crisis service.</div>
     </div>
   </div>
 </section>
@@ -112,19 +137,19 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
   </div>
 </section>
 <section id="scene" class="screen hidden">
-  <div class="bg" id="sceneBg"></div>
-  <div class="overlay"></div>
+  <div class="bg" id="sceneBg"></div><video id="sceneVideo" muted loop playsinline hidden style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
+  <div class="overlay"></div><div id="ambientPresence" aria-hidden="true"></div>
   <div class="content">
     <div class="topbar fadein">
       <div class="group">
         <button id="toLobbyBtn">← Explore spaces</button>
-        <button id="toggleSettingsBtn">Sound settings</button>
+        <button id="toggleSettingsBtn">Sound settings</button><button id="openJournalBtn">Write what is on your mind</button>
       </div>
       <div class="group">
-        <button id="quietBtn">Just the view</button>
+        <button id="presenceBtn" aria-pressed="false">Join shared silence</button><button id="quietBtn">Just the view</button>
       </div>
     </div>
-    <div class="scene-copy fadein" id="sceneCopy">
+    <div id="presenceDisplay" aria-live="polite" style="position:absolute;right:24px;bottom:24px;max-width:45%;text-align:right;pointer-events:none" hidden></div><div class="scene-copy fadein" id="sceneCopy">
       <small class="eyebrow" id="sceneEn"></small>
       <h2 id="sceneName"></h2>
       <div class="sub" id="sceneSubtitle"></div>
@@ -134,39 +159,53 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
     <aside class="panel hidden" id="panel">
       <h3>Make yourself comfortable</h3>
       <p>Gentle, digitally created nature sounds and soft music, including a quiet organ-inspired piece in the cathedral. Adjust each to your comfort, or enjoy the silence.</p>
-      <label>Nature sounds <span class="val" id="natureVal">15%</span></label>
-      <input id="natureVol" type="range" min="0" max="100" value="15">
-      <label>Background music <span class="val" id="musicVal">8%</span></label>
-      <input id="musicVol" type="range" min="0" max="100" value="8">
+      <label>Nature sounds <span class="val" id="natureVal">25%</span></label>
+      <input id="natureVol" type="range" min="0" max="100" value="25">
+      <label>Background music <span class="val" id="musicVal">30%</span></label>
+      <input id="musicVol" type="range" min="0" max="100" value="30">
       <div class="stack">
         <button id="toggleNatureBtn">Play / pause nature</button>
         <button id="toggleMusicBtn">Play / pause music</button>
         <button id="stopAllBtn">Silence all sounds</button>
       </div>
-      <div class="stack" style="margin-top:14px">
-        <button id="openJournalBtn">Write what is on your mind</button>
-      </div>
-      <div id="journalWrap" class="hidden" style="margin-top:14px">
-        <textarea id="entry" placeholder="Today, I am feeling…"></textarea>
-        <div class="stack" style="margin-top:10px">
-          <button id="clearEntryBtn">Clear writing</button>
-        </div>
-        <p style="font-size:13px;margin-top:10px">Your writing stays on this page and is not sent to a server.</p>
-      </div>
       <div class="status" id="status"></div>
     </aside>
+    <dialog id="journalWrap" aria-labelledby="journalTitle">
+      <div class="journal-head"><small class="eyebrow">A MOMENT FOR YOURSELF</small><button id="closeJournalBtn" aria-label="Close journal">×</button></div>
+      <h2 id="journalTitle">A quiet place to write</h2><p id="journalPrompt"></p>
+      <div class="journal-choices" role="group" aria-label="Choose writing type">
+        <button type="button" id="privateChoice" aria-pressed="true"><span aria-hidden="true">🔒</span><strong>Private Reflection</strong><small>Just for you</small></button>
+        <button type="button" id="shareChoice" aria-pressed="false"><span aria-hidden="true">♡</span><strong>Share Your Heart</strong><small>Temporarily unavailable</small></button>
+      </div>
+      <section id="privateWriting" aria-label="Private Reflection">
+        <p>Your thoughts. Your space. Just for you.</p>
+        <p class="journal-note">Only you can see this writing. It is not uploaded or shared, even with the operator. Your words are held in this page while it is open; reloading or closing it normally clears them. Downloaded copies remain on your device. <a href="/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</p>
+        <label for="entry">What is on your heart today?</label>
+        <textarea id="entry" maxlength="12000" placeholder="Whatever you are carrying today, you can put it into words here…"></textarea>
+        <div class="stack"><button id="clearEntryBtn">Clear writing</button><button id="downloadEntryBtn">Download my writing</button></div>
+        <p id="journalStatus" role="status" class="journal-note"></p>
+      </section>
+      <section id="shareHeart" aria-label="Share Your Heart" hidden><p>We are preparing a privacy contact and safe message handling before opening this inbox. Sending is temporarily unavailable. You can still write privately using Private Reflection.</p><p><a href="/privacy.html" target="_blank" rel="noopener noreferrer">Read our draft privacy notice</a></p><textarea id="shareEntry" hidden disabled></textarea><input type="checkbox" id="shareConsent" hidden disabled><button id="shareSend" disabled>Sending temporarily unavailable</button><p id="shareStatus" role="status"></p></section>
+      <div class="stack"><button class="primary" id="finishJournalBtn">Return to stillness</button></div>
+    </dialog>
   </div>
 </section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.54.0/dist/umd/supabase.min.js"></script><script src="/sw2.js"></script>
 <script>
 const assets = {"hero": "/media/hero.webp", "forest": "/media/forest.webp", "cabin": "/media/cabin.webp", "ocean": "/media/ocean.webp", "chapel": "/media/chapel.webp", "garden": "/media/garden.webp", "night": "/media/night.webp", "forestAudio": "/media/forestAudio.mp3", "cabinAudio": "/media/cabinAudio.mp3", "oceanAudio": "/media/oceanAudio.mp3", "chapelAudio": "/media/chapelAudio.mp3", "gardenAudio": "/media/gardenAudio.mp3", "nightAudio": "/media/nightAudio.mp3", "musicAudio": "/media/musicAudio.mp3", "cathedral": "/media/cathedral.webp", "organAudio": "/media/organAudio.mp3"};
-const rooms = [{"name": "The Quiet Forest", "en": "THE FOREST", "subtitle": "A place to slow down and find clarity", "message": "You do not need to find every answer today. Breathe at your own pace and enjoy the quiet of the forest.", "visual": "forest", "sound": "forestAudio"}, {"name": "The Cozy Cabin", "en": "THE CABIN", "subtitle": "Shelter in the gentle rain and firelight", "message": "Listen to the rain beyond the window and enjoy the warmth of the fire. Give yourself a little time to rest.", "visual": "cabin", "sound": "cabinAudio"}, {"name": "The Peaceful Shore", "en": "THE OCEAN", "subtitle": "Let your thoughts drift with the tide", "message": "Like the waves, feelings can come and go. There is nothing you need to change in this moment.", "visual": "ocean", "sound": "oceanAudio"}, {"name": "The Prayer Chapel", "en": "THE CHAPEL", "subtitle": "A quiet place to bring your heart before God", "message": "Lord, I bring my heart before You today. Grant me Your peace and a place to rest.", "visual": "chapel", "sound": "chapelAudio"}, {"name": "The Garden of Hope", "en": "THE GARDEN", "subtitle": "A gentle space for renewed hope", "message": "Even the smallest step matters. Offer yourself a little kindness today.", "visual": "garden", "sound": "gardenAudio"}, {"name": "The Starlit Hill", "en": "THE NIGHT", "subtitle": "A peaceful ending to your day", "message": "You have made it through today. Leave tomorrow for tomorrow, and rest in the stillness of the night.", "visual": "night", "sound": "nightAudio"}, {"name": "The Sacred Cathedral", "en": "CATHOLIC SANCTUARY", "subtitle": "A place of sacred stillness, wonder and prayer", "message": "May the quiet beauty of this place remind you of the mystery of grace. You are welcome to sit in silence, pray, or simply listen.", "visual": "cathedral", "sound": "organAudio"}].map(r => ({...r, image: assets[r.visual], audio: assets[r.sound]}));
+let rooms = [{"name": "The Quiet Forest", "en": "THE FOREST", "subtitle": "A place to slow down and find clarity", "message": "You do not need to find every answer today. Breathe at your own pace and enjoy the quiet of the forest.", "visual": "forest", "sound": "forestAudio"}, {"name": "The Cozy Cabin", "en": "THE CABIN", "subtitle": "Shelter in the gentle rain and firelight", "message": "Listen to the rain beyond the window and enjoy the warmth of the fire. Give yourself a little time to rest.", "visual": "cabin", "sound": "cabinAudio"}, {"name": "The Peaceful Shore", "en": "THE OCEAN", "subtitle": "Let your thoughts drift with the tide", "message": "Like the waves, feelings can come and go. There is nothing you need to change in this moment.", "visual": "ocean", "sound": "oceanAudio"}, {"name": "The Prayer Chapel", "en": "THE CHAPEL", "subtitle": "A quiet place to bring your heart before God", "message": "Lord, I bring my heart before You today. Grant me Your peace and a place to rest.", "visual": "chapel", "sound": "chapelAudio"}, {"name": "The Garden of Hope", "en": "THE GARDEN", "subtitle": "A gentle space for renewed hope", "message": "Even the smallest step matters. Offer yourself a little kindness today.", "visual": "garden", "sound": "gardenAudio"}, {"name": "The Starlit Hill", "en": "THE NIGHT", "subtitle": "A peaceful ending to your day", "message": "You have made it through today. Leave tomorrow for tomorrow, and rest in the stillness of the night.", "visual": "night", "sound": "nightAudio"}, {"name": "The Sacred Cathedral", "en": "CATHOLIC SANCTUARY", "subtitle": "A place of sacred stillness, wonder and prayer", "message": "May the quiet beauty of this place remind you of the mystery of grace. You are welcome to sit in silence, pray, or simply listen.", "visual": "cathedral", "sound": "organAudio"}].map(r => ({...r, image: assets[r.visual], audio: assets[r.sound]}));
+const roomMusic = id => id === 'cathedral' ? assets.organAudio : ['forest','cabin','ocean','chapel','garden','night'].includes(id) ? '/media/music-'+id+'.mp3' : assets.musicAudio;
+const originalRooms = rooms.slice();
 const $ = sel => document.getElementById(sel);
 const nature = new Audio();
 const music = new Audio(assets.musicAudio);
 [nature,music].forEach(a => { a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline',''); });
 function show(id){ ['gate','lobby','scene'].forEach(key => $(key).classList.toggle('hidden', key !== id)); }
 function setBackground(el, image){ el.style.backgroundImage = `url('${image}')`; }
+const fadeTimers = new Map();
+function cancelFade(a){clearInterval(fadeTimers.get(a));fadeTimers.delete(a);}
 function updateVolume(){
+  cancelFade(nature);cancelFade(music);
   const n = +$('natureVol').value / 100;
   const m = +$('musicVol').value / 100;
   nature.volume = n;
@@ -175,16 +214,30 @@ function updateVolume(){
   $('musicVal').textContent = Math.round(m*100) + '%';
 }
 async function tryPlay(audioObj){
-  try { await audioObj.play(); $('status').textContent = ''; }
-  catch(err) { $('status').textContent = 'Your browser may have blocked playback. Open sound settings and tap play again.'; $('panel').classList.remove('hidden'); }
+  cancelFade(audioObj);
+  const target=Number($(audioObj===music?'musicVol':'natureVol').value)/100;
+  audioObj.volume=0;
+  const began=performance.now();
+  const timer=setInterval(()=>{
+    if(audioObj.paused)return;
+    const t=Math.min(1,(performance.now()-began)/4000);
+    audioObj.volume=target*t*t*(3-2*t);
+    if(t===1)cancelFade(audioObj);
+  },50);
+  fadeTimers.set(audioObj,timer);
+  try { await audioObj.play(); $('status').textContent=''; }
+  catch(err) { if(fadeTimers.get(audioObj)===timer)cancelFade(audioObj); $('status').textContent='Playback unavailable. Please tap play again.'; $('panel').classList.remove('hidden'); }
 }
-function stopAll(){ nature.pause(); music.pause(); }
-function home(){ stopAll(); music.src=assets.musicAudio; show('gate'); $('panel').classList.add('hidden'); }
-function lobby(){ stopAll(); show('lobby'); $('panel').classList.add('hidden'); }
+function stopAll(){ [nature,music].forEach(a=>{cancelFade(a);a.pause();}); }
+function leaveScene(){if($("journalWrap").open)$("journalWrap").close();leavePresence();const v=$("sceneVideo");v.pause();v.removeAttribute("src");v.hidden=true;currentRoom=null;}
+function home(){ leaveScene(); stopAll(); music.src=assets.musicAudio; show('gate'); $('panel').classList.add('hidden'); }
+function lobby(){ leaveScene(); stopAll(); show('lobby'); $('panel').classList.add('hidden'); }
 async function chooseRoom(index){
  if(paidMode){await refreshAccess();if(!admitted){home();return;}}
   const room = rooms[index];
+  leaveScene();currentRoom=room; $("presenceBtn").textContent="Join shared silence";$("presenceBtn").setAttribute("aria-pressed","false");
   setBackground($('sceneBg'), room.image);
+  if(room.video){const v=$('sceneVideo');v.src=room.video;v.hidden=false;v.play().catch(()=>{v.hidden=true});}
   $('sceneEn').textContent = room.en;
   $('sceneName').textContent = room.name;
   $('sceneSubtitle').textContent = room.subtitle;
@@ -194,8 +247,9 @@ async function chooseRoom(index){
   show('scene');
   stopAll();
   const sacred = room.visual === 'cathedral';
-  nature.src = sacred ? assets.chapelAudio : room.audio;
-  music.src = sacred ? assets.organAudio : assets.musicAudio;
+  nature.src = room.audio || assets.chapelAudio;
+  music.src = room.music || roomMusic(room.visual);
+  $("natureVol").value=room.nature_volume??25;$("musicVol").value=room.music_volume??30;
   $('toggleNatureBtn').hidden = sacred;
   $('natureVol').disabled = sacred;
   updateVolume();
@@ -206,28 +260,31 @@ window.chooseRoom = chooseRoom;
 function renderCards(){
   $('cards').innerHTML = rooms.map((room, index) => `
     <button class="card fadein" onclick="chooseRoom(${index})">
-      <div class="thumb" style="background-image:url('${room.image}')"></div>
+      <div class="thumb" style="background-image:url('${escapeHtml(room.image)}')"></div>
       <div class="meta">
-        <h3>${room.name}</h3>
-        <small>${room.en}</small>
-        <p>${room.subtitle}</p>
+        <h3>${escapeHtml(room.name)}</h3>
+        <small>${escapeHtml(room.en)}</small>
+        <p>${escapeHtml(room.subtitle)}</p>
         <span>Step inside →</span>
       </div>
     </button>
   `).join('');
 }
 function toggleSettings(){ $('panel').classList.toggle('hidden'); }
-function toggleAudio(a){ if (a.paused) tryPlay(a); else a.pause(); }
+function toggleAudio(a){ if (a.paused) tryPlay(a); else {cancelFade(a);a.pause();} }
 function quiet(on){ $('scene').classList.toggle('quiet', on); if (on) $('panel').classList.add('hidden'); }
 let paidMode=false, admitted=false;
 async function refreshAccess(){try{const r=await fetch('/api/access',{cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();paidMode=x.paidMode;admitted=x.admitted;$('buyBtn').hidden=!paidMode||admitted;$('enterBtn').disabled=paidMode&&!admitted;$('passStatus').textContent=paidMode?(admitted?'Your pass is active.':'A pass is required to enter.'):'Free preview — no payment required.';}catch(e){$('passStatus').textContent='Access status unavailable. Please reload.';$('enterBtn').disabled=true;}}
 $('enterBtn').disabled=true;refreshAccess();
-$('enterBtn').addEventListener('click', async()=>{await refreshAccess();if(!paidMode||admitted){if(!$('enterBtn').disabled)lobby();}});
+$('enterBtn').addEventListener('click', async()=>{await refreshAccess();if(!paidMode||admitted){if(!$('enterBtn').disabled){lobby();music.src=assets.musicAudio; $('musicVol').value=30;updateVolume();tryPlay(music);}}});
 $('buyBtn').addEventListener('click',async()=>{try{$('buyBtn').disabled=true;const r=await fetch('/api/checkout',{method:'POST'});const x=await r.json();if(!r.ok||!x.url)throw Error();location.href=x.url;}catch(e){$('passStatus').textContent='Checkout unavailable. Please try again.';$('buyBtn').disabled=false;}});
 
-$('previewSoundBtn').addEventListener('click', async ()=>{ updateVolume(); if(music.paused) { try { await music.play(); } catch(e) { $('previewSoundBtn').textContent='Tap to retry music'; } } else { music.pause(); } });
-$('backHomeBtn').addEventListener('click', home);
-$('toLobbyBtn').addEventListener('click', lobby);
+$('previewSoundBtn').addEventListener('click', async ()=>{ updateVolume(); if(music.paused) { try { await tryPlay(music); } catch(e) { $('previewSoundBtn').textContent='Tap to retry music'; } } else { music.pause(); } });
+let farewellDestination=null;
+function offerFarewell(destination){farewellDestination=destination;$('farewell').showModal();}
+$('backHomeBtn').addEventListener('click', ()=>offerFarewell(home));
+$('toLobbyBtn').addEventListener('click', ()=>offerFarewell(lobby));
+window.addEventListener('DOMContentLoaded',()=>{const d=$('farewell');$('farewellContinue').onclick=()=>{const next=farewellDestination;farewellDestination=null;d.close();if(next)next();};$('farewellStay').onclick=()=>{farewellDestination=null;d.close();};d.addEventListener('cancel',()=>{farewellDestination=null;});});
 $('toggleSettingsBtn').addEventListener('click', toggleSettings);
 $('quietBtn').addEventListener('click', ()=> quiet(true));
 $('restore').addEventListener('click', ()=> quiet(false));
@@ -236,13 +293,54 @@ $('toggleMusicBtn').addEventListener('click', ()=> toggleAudio(music));
 $('stopAllBtn').addEventListener('click', stopAll);
 $('natureVol').addEventListener('input', updateVolume);
 $('musicVol').addEventListener('input', updateVolume);
-$('openJournalBtn').addEventListener('click', ()=> $('journalWrap').classList.toggle('hidden'));
-$('clearEntryBtn').addEventListener('click', ()=> $('entry').value = '');
-document.addEventListener('visibilitychange', ()=>{ if (document.hidden) { nature.pause(); music.pause(); } });
+const privateNotes=new Map();
+const roomPrompts={forest:'What feels heavy right now? What would you like to set down?',cabin:'What do you need most today: comfort, rest, or a little warmth?',ocean:'What thoughts would you like to let drift away?',chapel:'Write a prayer, a worry, or something you are grateful for.',garden:'What small hope would you like to hold on to?',night:'What has been on your mind today? What can wait until tomorrow?',cathedral:'Bring your thoughts, your prayers, or your questions into this quiet moment.'};
+function setJournalMode(mode){const isPrivate=mode==='private';$('privateWriting').hidden=!isPrivate;$('shareHeart').hidden=isPrivate;$('privateChoice').setAttribute('aria-pressed',String(isPrivate));$('shareChoice').setAttribute('aria-pressed',String(!isPrivate));}
+$('privateChoice').onclick=()=>setJournalMode('private');
+$('shareChoice').onclick=()=>setJournalMode('share');
+$('openJournalBtn').onclick=()=>{if(!currentRoom)return;$('panel').classList.add('hidden');$('journalPrompt').textContent=roomPrompts[currentRoom.visual]||'Take your time. Write whatever is on your mind.';$('entry').value=privateNotes.get(currentRoom.visual)||'';$('journalStatus').textContent='';setJournalMode('private');$('shareEntry').value='';$('shareConsent').checked=false;$('shareStatus').textContent='';$('shareSend').disabled=true;$('journalWrap').showModal();};
+$('entry').oninput=()=>{if(currentRoom)privateNotes.set(currentRoom.visual,$('entry').value);};
+$('clearEntryBtn').onclick=()=>{if(!$('entry').value||confirm('Clear this private writing?')){$('entry').value='';if(currentRoom)privateNotes.delete(currentRoom.visual);$('journalStatus').textContent='Writing cleared.';}};
+$('closeJournalBtn').onclick=$('finishJournalBtn').onclick=()=> $('journalWrap').close();
+$('downloadEntryBtn').onclick=()=>{if(!$('entry').value.trim()){$('journalStatus').textContent='There is nothing to download yet.';return;}const u=URL.createObjectURL(new Blob([$('entry').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='still-waters-private-note.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$('journalStatus').textContent='Your note is saved to your device, not to Still Waters.';};
+
+let shareBusy=false;
+function shareReady(){ $('shareSend').disabled=true; }
+$('shareEntry').oninput=$('shareConsent').onchange=shareReady;
+$('shareSend').onclick=()=>{};
+
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden) { stopAll(); } });
 setBackground($('gateBg'), assets.hero);
 setBackground($('lobbyBg'), assets.hero);
 renderCards();
 updateVolume();
+let currentRoom=null, presenceChannel=null;
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function safeMedia(value,fallback=''){if(!value)return fallback;try{const u=new URL(value,location.origin);if(u.origin===location.origin&&u.pathname.startsWith('/media/')||u.origin===SW_URL&&u.pathname.startsWith('/storage/v1/object/public/still-waters-media/'))return u.href.replace(/["'()<>\\]/g,c=>encodeURIComponent(c));}catch{}return fallback;}
+async function loadSpaces(){if(!sw)return;try{const {data,error}=await sw.from(swTable).select('*').eq('is_active',true).order('sort_order');if(error)throw error;rooms=data.map(r=>{const base=originalRooms.find(x=>x.visual===r.id)||{};return {...base,...r,visual:r.id,en:base.en||'STILL WATERS',subtitle:r.subtitle||base.subtitle||'',message:r.message||base.message||'',image:safeMedia(r.background_url,base.image||assets.hero),video:safeMedia(r.background_video_url),audio:safeMedia(r.nature_url,base.audio||assets.forestAudio),music:safeMedia(r.music_url,roomMusic(r.id))};});renderCards();}catch(e){console.warn('Using original rooms',e);}}
+let myPresenceKey=null;
+// Coordinates are normalized to the actual 16:9 source image, not the viewport.
+const visualStyles={
+ forest:['firefly','#f5f7aa',19,[[.60,.47],[.69,.40],[.77,.57],[.53,.52],[.83,.44],[.43,.38],[.90,.53]]],
+ cabin:['lantern','#ffc77a',29,[[.65,.68],[.74,.70],[.83,.80],[.55,.55],[.69,.54],[.91,.78]]],
+ ocean:['water','#e0f5ff',28,[[.65,.53],[.76,.58],[.56,.49],[.86,.51],[.43,.57],[.68,.64],[.93,.62]]],
+ chapel:['seated-candle','#ffe0a4',20,[[.79,.64],[.88,.66],[.77,.71],[.89,.75],[.82,.82],[.95,.86],[.36,.64],[.25,.69],[.40,.73],[.18,.81],[.32,.88]]],
+ garden:['firefly','#fff0a2',19,[[.69,.48],[.75,.59],[.58,.52],[.85,.63],[.65,.69],[.92,.46]]],
+ night:['star','#e8efff',22,[[.63,.24],[.74,.18],[.55,.29],[.83,.30],[.68,.39],[.91,.40],[.49,.16],[.77,.34],[.58,.43],[.87,.15],[.71,.10],[.63,.32]]],
+ cathedral:['seated-candle','#ffe0a4',20,[[.67,.81],[.75,.83],[.84,.85],[.93,.87],[.70,.89],[.83,.93],[.95,.95],[.34,.81],[.25,.83],[.17,.86],[.30,.91]]]
+};
+const ambientNodes=new Map();let latestPeers=[],ambientRoom=null;
+function clearAmbient(){latestPeers=[];ambientRoom=null;for(const n of ambientNodes.values())n.remove();ambientNodes.clear();}
+function layoutAmbient(){if(!ambientRoom)return;const layer=$('ambientPresence'),rect=layer.getBoundingClientRect();if(!rect.width||!rect.height)return;const [shape,tone,size,spots]=visualStyles[ambientRoom.visual]||['firefly','#e8d8b7',19,[[.60,.30],[.75,.40],[.85,.50]]];const scale=Math.max(rect.width/1600,rect.height/900)*1.02;const iw=1600*scale,ih=900*scale;const ox=(rect.width-iw)/2,oy=(rect.height-ih)/2;
+ const obstacles=[$('sceneCopy'),document.querySelector('#scene .topbar'),$('presenceDisplay'),$('panel'),$('restore')].filter(el=>el&&el.getClientRects().length).map(el=>el.getBoundingClientRect());
+ const candidates=[];for(let tier=0;tier<(shape==='seated-candle'?1:4);tier++){for(let i=0;i<spots.length;i++){const [x,y]=spots[i];const dx=tier===0?0:((tier%2?1:-1)*Math.ceil(tier/2)*.022);const dy=tier===0?0:((i%2?1:-1)*tier*.018);const px=ox+(x+dx)*iw,py=oy+(y+dy)*ih;const r=size*.7+5;if(px<r||py<r||px>rect.width-r||py>rect.height-r)continue;if(obstacles.some(o=>rect.left+px+r>o.left&&rect.left+px-r<o.right&&rect.top+py+r>o.top&&rect.top+py-r<o.bottom))continue;if(candidates.some(c=>Math.hypot(c[0]-px,c[1]-py)<size*1.1))continue;candidates.push([px,py,shape==='seated-candle'?size*(.65+Math.max(0,y-.60)*1.3):size]);}}
+ // A narrow viewport can crop some points: use only remaining visible points; never cover the introduction.
+ const peers=latestPeers.slice().sort((a,b)=>Number(b.key.startsWith(myPresenceKey+':'))-Number(a.key.startsWith(myPresenceKey+':'))||a.key.localeCompare(b.key)).slice(0,24);const keys=new Set(peers.map(x=>x.key));for(const [key,node] of ambientNodes)if(!keys.has(key)){ambientNodes.delete(key);node.classList.remove('visible');setTimeout(()=>node.remove(),850);}const occupied=new Set();for(const peer of peers){let n=ambientNodes.get(peer.key);const mine=peer.key.startsWith(myPresenceKey+':');if(!n){n=document.createElement('span');n.className='ambient-peer '+shape+(mine?' mine arrival':'');n.style.setProperty('--sz',size+'px');n.style.setProperty('--tone',tone);n.style.setProperty('--delay',-(ambientNodes.size%5)+'s');layer.append(n);ambientNodes.set(peer.key,n);requestAnimationFrame(()=>n.classList.add('visible'));}let slot=Number(n.dataset.slot);if(!Number.isInteger(slot)||!candidates[slot]||occupied.has(slot))slot=candidates.findIndex((_,i)=>!occupied.has(i));if(slot<0){n.hidden=true;continue;}occupied.add(slot);n.hidden=false;n.dataset.slot=slot;n.style.left=candidates[slot][0]+'px';n.style.top=candidates[slot][1]+'px';n.style.setProperty('--sz',candidates[slot][2]+'px');}}
+function drawAmbient(entries,room){latestPeers=entries;ambientRoom=room;layoutAmbient();}
+const ambientResize=new ResizeObserver(()=>layoutAmbient());ambientResize.observe($('ambientPresence'));ambientResize.observe($('sceneCopy'));ambientResize.observe(document.querySelector('#scene .topbar'));window.addEventListener('resize',layoutAmbient);new MutationObserver(()=>layoutAmbient()).observe($('scene'),{attributes:true,attributeFilter:['class']});new MutationObserver(()=>layoutAmbient()).observe($('panel'),{attributes:true,attributeFilter:['class']});
+function leavePresence(){const ch=presenceChannel;presenceChannel=null;myPresenceKey=null;if(ch&&swLive)swLive.removeChannel(ch);clearAmbient();$('presenceDisplay').hidden=true;}
+$('presenceBtn').onclick=()=>{if(presenceChannel){leavePresence();$('presenceBtn').textContent='Join shared silence';$('presenceBtn').setAttribute('aria-pressed','false');return;}if(!swLive||!currentRoom){$('presenceBtn').textContent='Shared silence unavailable';return;}const room=currentRoom;myPresenceKey=crypto.randomUUID();const ch=swLive.channel(swTopic,{config:{private:false,presence:{enabled:true,key:myPresenceKey}}});presenceChannel=ch;$('presenceBtn').textContent='Leave shared silence';$('presenceBtn').setAttribute('aria-pressed','true');$('presenceDisplay').hidden=false;$('presenceDisplay').textContent='Connecting…';let tracked=false;const sync=()=>{if(presenceChannel!==ch||!tracked)return;const peers=swEntries(ch).filter(x=>x.room===room.visual);if(!peers.some(x=>x.key.startsWith(myPresenceKey+':'))){$('presenceDisplay').textContent='Connected · waiting for presence sync…';return;}$('presenceDisplay').textContent=peers.length+' sharing silence (including you)';drawAmbient(peers,room);};ch.on('presence',{event:'sync'},sync).subscribe(async status=>{if(presenceChannel!==ch)return;if(status==='SUBSCRIBED'){tracked=false;$('presenceDisplay').textContent='Connecting…';try{const result=await ch.track({room:room.visual,avatar:['light','star','candle'].includes(room.avatar_type)?room.avatar_type:'light'});if(presenceChannel!==ch)return;tracked=result==='ok';if(tracked)sync();else $('presenceDisplay').textContent='Shared silence unavailable';}catch{if(presenceChannel===ch)$('presenceDisplay').textContent='Shared silence unavailable';}}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){tracked=false;clearAmbient();$('presenceDisplay').textContent='Reconnecting to shared silence…';}});};
+window.addEventListener('pagehide',leavePresence);loadSpaces();
 </script>
-<script defer src="/_vercel/insights/script.js"></script></body>
+<script defer src="/_vercel/insights/script.js"></script><dialog id="farewell" aria-labelledby="farewellTitle"><small class="eyebrow">STILL WATERS · UNTIL NEXT TIME</small><h2 id="farewellTitle">Carry a little peace with you.</h2><p>You don't have to have everything figured out today.</p><p>May you find a little peace in the moments ahead.<br>Rest here whenever you need.<br>You are always welcome.</p><div class="actions"><button class="primary" id="farewellContinue">Continue</button><button id="farewellStay">Stay a little longer</button></div></dialog></body>
 </html>
