@@ -39,7 +39,7 @@ small.eyebrow{letter-spacing:3px;text-transform:uppercase;color:var(--muted);fon
 .hero-card .shared-intro strong{color:var(--text);font-weight:600}
 .pass-intro{padding:13px 16px;border:1px solid rgba(232,216,183,.30);border-radius:16px;background:rgba(232,216,183,.065);line-height:1.55;color:var(--muted);font-size:14px}
 .pass-intro strong{font:normal clamp(19px,3vw,25px) Georgia,serif;color:var(--accent)}
-#passStatus{font-size:13px}
+#passPrice,#passStatus{display:block}#passStatus{font-size:13px}button:disabled{opacity:.6;cursor:default}
 @media(max-height:800px){.hero-card h1{font-size:clamp(38px,7vw,70px)}.hero-card h2{margin-bottom:10px}.hero-card p{margin-bottom:9px}}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
 .notice{font-size:13px;color:rgba(245,239,227,.72);margin-top:12px}
@@ -131,9 +131,9 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
       <h2>Alone, but not lonely.</h2>
       <p>When life feels overwhelming, you are welcome here. Find a quiet place to rest with gentle music and nature sounds, or join others in a shared moment of peace.</p>
       <p class="shared-intro"><strong>Different lives. Different places. One shared silence.</strong><br>When others join, their presence appears as gentle lights, stars or candles. No chat, no names, no pressure. Rest alone or together — the choice is yours.</p>
-      <div class="pass-intro"><strong id="passHeadline">One Dollar. A Whole Day of Peace.</strong><br><span id="passPrice">Planned 24-hour pass · $1 CAD</span><br><span id="passStatus" role="status">Checking access…</span></div>
+      <div class="pass-intro"><strong id="passHeadline">A moment of peace awaits.</strong><span id="passPrice" hidden></span><span id="passStatus" role="status">Checking access…</span></div>
       <div class="actions">
-        <button class="primary" id="enterBtn">Enter the sanctuary</button>
+        <button class="primary" id="enterBtn" disabled>Enter the Sanctuary</button>
         <button id="buyBtn" hidden>Get a 24-hour pass · $1 CAD</button><button id="previewSoundBtn">Preview / pause music</button>
       </div>
       <p><a href="/about.html">About &amp; access</a> &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/contact.html">Contact</a></p><details class="space-directory"><summary>Explore our seven peaceful spaces</summary><ul><li><a href="/forest.html">The Quiet Forest</a></li><li><a href="/cabin.html">The Cozy Cabin</a></li><li><a href="/ocean.html">The Peaceful Shore</a></li><li><a href="/chapel.html">The Prayer Chapel</a></li><li><a href="/garden.html">The Garden of Hope</a></li><li><a href="/night.html">The Starlit Hill</a></li><li><a href="/cathedral.html">The Sacred Cathedral</a></li></ul></details><div class="notice">This sanctuary is not a substitute for professional care. In Canada, call 911 for immediate danger or call or text 988 for suicide crisis support. Elsewhere, contact your local emergency or crisis service.</div>
@@ -292,7 +292,32 @@ function toggleSettings(){ $('panel').classList.toggle('hidden'); }
 function toggleAudio(a){ if (a.paused) tryPlay(a); else {cancelFade(a);a.pause();} }
 function quiet(on){ $('scene').classList.toggle('quiet', on); if (on) $('panel').classList.add('hidden'); }
 let paidMode=false, admitted=false;
-async function refreshAccess(){try{const r=await fetch('/api/access',{cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();paidMode=x.paidMode;admitted=x.admitted;$('buyBtn').hidden=!paidMode||admitted;$('enterBtn').disabled=paidMode&&!admitted;$('passPrice').textContent=paidMode?'24-hour pass · $1 CAD':'Planned 24-hour pass · $1 CAD';$('passStatus').textContent=paidMode?(admitted?'Your pass is active.':'A pass is required to enter.'):'Free launch — explore all seven spaces at no charge.';}catch(e){$('passStatus').textContent='Access status unavailable. Please reload.';$('enterBtn').disabled=true;}}
+const requestedRoom=originalRooms.find(r=>r.visual===new URLSearchParams(location.search).get('space'));
+const enterLabel=requestedRoom?'Enter '+requestedRoom.name:'Enter the Sanctuary';
+async function refreshAccess(){
+  try{
+    const r=await fetch('/api/access',{cache:'no-store'});
+    if(!r.ok)throw Error();
+    const x=await r.json();
+    if(typeof x.paidMode!=='boolean'||typeof x.admitted!=='boolean')throw Error();
+    paidMode=x.paidMode;admitted=x.admitted;
+    $('passHeadline').textContent=paidMode?'One Dollar. A Whole Day of Peace.':'Free for Everyone';
+    $('passPrice').hidden=false;
+    $('passPrice').textContent=paidMode?'24-hour pass · $1 CAD':'Seven peaceful spaces. No sign-up. No payment. No pressure.';
+    $('passStatus').textContent=paidMode?(admitted?'Your pass is active.':'A pass is required to enter.'):'Come as you are. Stay as long as you need.';
+    $('enterBtn').textContent=enterLabel+(paidMode?'':' — Free');
+    $('enterBtn').disabled=paidMode&&!admitted;
+    $('enterBtn').hidden=paidMode&&!admitted;
+    $('buyBtn').hidden=!paidMode||admitted;
+  }catch(e){
+    paidMode=true;admitted=false;
+    $('passHeadline').textContent='A moment of peace awaits.';
+    $('passPrice').hidden=true;$('passPrice').textContent='';
+    $('passStatus').textContent='Access status unavailable. Please reload.';
+    $('enterBtn').textContent=enterLabel;$('enterBtn').hidden=false;$('enterBtn').disabled=true;
+    $('buyBtn').hidden=true;
+  }
+}
 $('enterBtn').disabled=true;refreshAccess();
 $('enterBtn').addEventListener('click', async()=>{await refreshAccess();if(!paidMode||admitted){if(!$('enterBtn').disabled){const requested=new URLSearchParams(location.search).get('space');await spacesReady;const index=rooms.findIndex(r=>r.visual===requested);if(index>=0){history.replaceState(null,'',location.pathname);await chooseRoom(index);}else{lobby();music.src=assets.musicAudio; $('musicVol').value=30;updateVolume();tryPlay(music);}}}});
 $('buyBtn').addEventListener('click',async()=>{try{$('buyBtn').disabled=true;const r=await fetch('/api/checkout',{method:'POST'});const x=await r.json();if(!r.ok||!x.url)throw Error();location.href=x.url;}catch(e){$('passStatus').textContent='Checkout unavailable. Please try again.';$('buyBtn').disabled=false;}});
@@ -398,7 +423,7 @@ function drawAmbient(entries,room){latestPeers=entries;ambientRoom=room;layoutAm
 const ambientResize=new ResizeObserver(()=>layoutAmbient());ambientResize.observe($('ambientPresence'));ambientResize.observe($('sceneCopy'));ambientResize.observe(document.querySelector('#scene .topbar'));window.addEventListener('resize',layoutAmbient);$('sceneBg').addEventListener('animationend',layoutAmbient);new MutationObserver(()=>layoutAmbient()).observe($('scene'),{attributes:true,attributeFilter:['class']});new MutationObserver(()=>layoutAmbient()).observe($('panel'),{attributes:true,attributeFilter:['class']});
 function leavePresence(){const ch=presenceChannel;presenceChannel=null;myPresenceKey=null;if(ch&&swLive)swLive.removeChannel(ch);clearAmbient();$('presenceDisplay').hidden=true;}
 $('presenceBtn').onclick=()=>{if(presenceChannel){leavePresence();$('presenceBtn').textContent='Join shared silence';$('presenceBtn').setAttribute('aria-pressed','false');return;}if(!swLive||!currentRoom){$('presenceBtn').textContent='Shared silence unavailable';return;}const room=currentRoom;myPresenceKey=crypto.randomUUID();const ch=swLive.channel(swTopic,{config:{private:false,presence:{enabled:true,key:myPresenceKey}}});presenceChannel=ch;$('presenceBtn').textContent='Leave shared silence';$('presenceBtn').setAttribute('aria-pressed','true');$('presenceDisplay').hidden=false;$('presenceDisplay').textContent='Connecting…';let tracked=false;const sync=()=>{if(presenceChannel!==ch||!tracked)return;const peers=swEntries(ch).filter(x=>x.room===room.visual);if(!peers.some(x=>x.key.startsWith(myPresenceKey+':'))){$('presenceDisplay').textContent='Connected · waiting for presence sync…';return;}$('presenceDisplay').textContent=peers.length+' sharing silence (including you)';drawAmbient(peers,room);};ch.on('presence',{event:'sync'},sync).subscribe(async status=>{if(presenceChannel!==ch)return;if(status==='SUBSCRIBED'){tracked=false;$('presenceDisplay').textContent='Connecting…';try{const result=await ch.track({room:room.visual,avatar:['light','star','candle'].includes(room.avatar_type)?room.avatar_type:'light'});if(presenceChannel!==ch)return;tracked=result==='ok';if(tracked)sync();else $('presenceDisplay').textContent='Shared silence unavailable';}catch{if(presenceChannel===ch)$('presenceDisplay').textContent='Shared silence unavailable';}}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){tracked=false;clearAmbient();$('presenceDisplay').textContent='Reconnecting to shared silence…';}});};
-window.addEventListener('pagehide',leavePresence);const spacesReady=loadSpaces();const requestedRoom=originalRooms.find(r=>r.visual===new URLSearchParams(location.search).get('space'));if(requestedRoom)$('enterBtn').textContent='Enter '+requestedRoom.name;
+window.addEventListener('pagehide',leavePresence);const spacesReady=loadSpaces();
 </script>
 <script defer src="/_vercel/insights/script.js"></script><dialog id="farewell" aria-labelledby="farewellTitle"><small class="eyebrow">STILL WATERS · UNTIL NEXT TIME</small><h2 id="farewellTitle">Carry a little peace with you.</h2><p>You don't have to have everything figured out today.</p><p>May you find a little peace in the moments ahead.<br>Rest here whenever you need.<br>You are always welcome.</p><div class="actions"><button class="primary" id="farewellContinue">Continue</button><button id="farewellStay">Stay a little longer</button></div></dialog></body>
 </html>
