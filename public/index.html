@@ -173,7 +173,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
       <h2 id="journalTitle">A quiet place to write</h2><p id="journalPrompt"></p>
       <label for="entry">What is on your heart today?</label>
       <textarea id="entry" maxlength="12000" placeholder="Whatever you are carrying today, you can put it into words here…"></textarea>
-      <p class="journal-note">Private to this open page. Nothing is uploaded or shared. Your words disappear when you reload or close this tab.</p>
+      <details id="shareHeart" style="margin:18px 0;border:1px solid #ffffff33;padding:14px;border-radius:12px"><summary>Share Your Heart · send a separate message</summary><p>Optional: send a message without your name to the Still Waters operator. Other visitors cannot read it. Please avoid names, contact details and other identifying information. The operator can read and delete your message. This inbox is not continuously monitored; no response is promised. For urgent danger contact local emergency services; in Canada or the US call or text 988 for suicide crisis support.</p><label for="shareEntry">Your message (up to 2,000 characters)</label><textarea id="shareEntry" maxlength="2000" placeholder="Write only what you wish to share…"></textarea><label style="display:block;margin:12px 0"><input type="checkbox" id="shareConsent"> I agree to send this message to the operator.</label><button id="shareSend" disabled>Send message</button><p id="shareStatus" role="status"></p></details><p class="journal-note">Private to this open page. Nothing is uploaded or shared. Your words disappear when you reload or close this tab.</p>
       <div class="stack"><button id="clearEntryBtn">Clear writing</button><button id="downloadEntryBtn">Download my writing</button><button class="primary" id="finishJournalBtn">Return to stillness</button></div>
       <p id="journalStatus" role="status" class="journal-note"></p>
     </dialog>
@@ -284,11 +284,24 @@ $('natureVol').addEventListener('input', updateVolume);
 $('musicVol').addEventListener('input', updateVolume);
 const privateNotes=new Map();
 const roomPrompts={forest:'What feels heavy right now? What would you like to set down?',cabin:'What do you need most today: comfort, rest, or a little warmth?',ocean:'What thoughts would you like to let drift away?',chapel:'Write a prayer, a worry, or something you are grateful for.',garden:'What small hope would you like to hold on to?',night:'What has been on your mind today? What can wait until tomorrow?',cathedral:'Bring your thoughts, your prayers, or your questions into this quiet moment.'};
-$('openJournalBtn').onclick=()=>{if(!currentRoom)return;$('panel').classList.add('hidden');$('journalPrompt').textContent=roomPrompts[currentRoom.visual]||'Take your time. Write whatever is on your mind.';$('entry').value=privateNotes.get(currentRoom.visual)||'';$('journalStatus').textContent='';$('journalWrap').showModal();};
+$('openJournalBtn').onclick=()=>{if(!currentRoom)return;$('panel').classList.add('hidden');$('journalPrompt').textContent=roomPrompts[currentRoom.visual]||'Take your time. Write whatever is on your mind.';$('entry').value=privateNotes.get(currentRoom.visual)||'';$('journalStatus').textContent='';$('shareHeart').open=false;$('shareEntry').value='';$('shareConsent').checked=false;$('shareStatus').textContent='';$('shareSend').disabled=true;$('journalWrap').showModal();};
 $('entry').oninput=()=>{if(currentRoom)privateNotes.set(currentRoom.visual,$('entry').value);};
 $('clearEntryBtn').onclick=()=>{if(!$('entry').value||confirm('Clear this private writing?')){$('entry').value='';if(currentRoom)privateNotes.delete(currentRoom.visual);$('journalStatus').textContent='Writing cleared.';}};
 $('closeJournalBtn').onclick=$('finishJournalBtn').onclick=()=> $('journalWrap').close();
 $('downloadEntryBtn').onclick=()=>{if(!$('entry').value.trim()){$('journalStatus').textContent='There is nothing to download yet.';return;}const u=URL.createObjectURL(new Blob([$('entry').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='still-waters-private-note.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$('journalStatus').textContent='Your note is saved to your device, not to Still Waters.';};
+
+let shareBusy=false;
+function shareReady(){ $('shareSend').disabled=shareBusy||!$('shareConsent').checked||!$('shareEntry').value.trim(); }
+$('shareEntry').oninput=$('shareConsent').onchange=shareReady;
+$('shareSend').onclick=async()=>{
+ if(shareBusy||!currentRoom||!$('shareConsent').checked||!$('shareEntry').value.trim())return;
+ if(!confirm('Send this message to the Still Waters operator?'))return;
+ const room=currentRoom.visual, body=$('shareEntry').value.trim();shareBusy=true;shareReady();
+ try{if(!swLive)throw Error('Connection unavailable');const {error}=await swLive.rpc('sw_share_heart',{p_room:room,p_body:body,p_consent:true});if(error)throw error;$('shareEntry').value='';$('shareConsent').checked=false;$('shareStatus').textContent='Your message was sent. Thank you for sharing.';}
+ catch(e){$('shareStatus').textContent='Message could not be sent. Please try again later.';}
+ finally{shareBusy=false;shareReady();}
+};
+
 document.addEventListener('visibilitychange', ()=>{ if (document.hidden) { stopAll(); } });
 setBackground($('gateBg'), assets.hero);
 setBackground($('lobbyBg'), assets.hero);
