@@ -111,7 +111,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
 @media(prefers-reduced-motion:reduce){.ambient-peer.hearth,.ambient-peer.hearth::before{transition:none;animation:none}}
 #previewClock{position:fixed;right:16px;top:90px;z-index:8;background:#14251ee8;border:1px solid #d8c6a966;border-radius:18px;padding:9px 14px;font-size:13px;color:#f0dfb8;pointer-events:none}#passDialog{width:min(465px,88vw);max-height:85dvh;overflow:auto;border:1px solid #d8c6a966;background:#172923;color:#f0e8d8;border-radius:24px;padding:28px;text-align:center}#passDialog::backdrop{background:#0b1513bb;backdrop-filter:blur(12px)}#passDialog h2{font:32px Georgia,serif}#passDialog p{line-height:1.6}#passDialog a{color:#e9d3a5}#passDialog label{display:block;text-align:left;font-size:13px;margin:18px 0}#passDialog button{margin:5px 0;width:100%}.pass-tag{display:block;color:#e5d4ad;font-size:12px;margin:8px 0}.pass-price{font:36px Georgia,serif;color:#e8d5ad}.quiet #previewClock{display:block}@media(max-width:650px){#previewClock{top:auto;bottom:12px;right:12px;font-size:12px}}[hidden]{display:none!important}
 
-/* 3.0.3: launch landing, with server-confirmed access state */
+/* 3.0.4: launch landing, with server-confirmed access state */
 #gate .content{justify-content:center;align-items:center;padding:clamp(18px,4vw,48px)}
 #gate .overlay{background:linear-gradient(180deg,#08161042,#09161086 50%,#081610ac)}
 #gate .hero-card{width:min(760px,100%);max-width:760px;text-align:center;background:rgba(15,29,24,.79);padding:clamp(20px,4vw,40px);border-color:#e8d8b738}
@@ -162,7 +162,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
         <button id="previewSoundBtn">Preview / pause music</button>
       </div>
       <p class="gate-links"><a href="/reflections.html">Quiet Reflections</a> &nbsp;·&nbsp; <a href="/about.html">About &amp; access</a> &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms.html">Terms &amp; refunds</a> &nbsp;·&nbsp; <a href="/contact.html">Contact</a></p><details class="space-directory"><summary>Explore our seven peaceful spaces</summary><ul><li><a href="/forest.html">The Quiet Forest</a></li><li><a href="/cabin.html">The Cozy Cabin</a></li><li><a href="/ocean.html">The Peaceful Shore</a></li><li><a href="/chapel.html">The Prayer Chapel</a></li><li><a href="/garden.html">The Garden of Hope</a></li><li><a href="/night.html">The Starlit Hill</a></li><li><a href="/cathedral.html">The Sacred Cathedral</a></li></ul></details><div class="notice">This sanctuary is not a substitute for professional care. In Canada, call 911 for immediate danger or call or text 988 for suicide crisis support. Elsewhere, contact your local emergency or crisis service.</div>
-      <div class="release-note">STILL WATERS · 3.0.3</div>
+      <div class="release-note">STILL WATERS · 3.0.4</div>
     </div>
   </div>
 </section>
@@ -257,6 +257,7 @@ function updateVolume(){
   $('musicVal').textContent = Math.round(m*100) + '%';
 }
 async function tryPlay(audioObj){
+  if(currentRoom && (roomExpired || (roomDeadline && Date.now()>=roomDeadline))){if(!roomExpired && checkRoomClock)checkRoomClock();return;}
   cancelFade(audioObj);
   const target=Number($(audioObj===music?'musicVol':'natureVol').value)/100;
   audioObj.volume=0;
@@ -272,7 +273,7 @@ async function tryPlay(audioObj){
   catch(err) { if(fadeTimers.get(audioObj)===timer)cancelFade(audioObj); $('status').textContent='Playback unavailable. Please tap play again.'; $('panel').classList.remove('hidden'); }
 }
 function stopAll(){ [nature,music].forEach(a=>{cancelFade(a);a.pause();}); }
-function leaveScene(){clearInterval(roomTimer);roomTimer=null;$("previewClock").hidden=true;roomEpoch++;if($("journalWrap").open)$("journalWrap").close();leavePresence();const v=$("sceneVideo");v.pause();v.removeAttribute("src");v.hidden=true;currentRoom=null;}
+function leaveScene(){clearInterval(roomTimer);roomTimer=null;roomDeadline=0;roomExpired=false;checkRoomClock=null;$("previewClock").hidden=true;roomEpoch++;if($("journalWrap").open)$("journalWrap").close();leavePresence();const v=$("sceneVideo");v.pause();v.removeAttribute("src");v.hidden=true;currentRoom=null;}
 function home(){ leaveScene(); stopAll(); music.src=assets.musicAudio; show('gate'); $('panel').classList.add('hidden'); }
 function lobby(){ leaveScene(); stopAll(); show('lobby'); $('panel').classList.add('hidden'); }
 async function chooseRoom(index){
@@ -298,9 +299,9 @@ async function chooseRoom(index){
   $('toggleNatureBtn').hidden = sacred;
   $('natureVol').disabled = sacred;
   updateVolume();
+  startRoomClock(room,permission);
   if (!sacred) tryPlay(nature);
   tryPlay(music);
-  startRoomClock(room,permission);
 }
 window.chooseRoom = chooseRoom;
 function renderCards(){
@@ -320,6 +321,7 @@ function toggleSettings(){ $('panel').classList.toggle('hidden'); }
 function toggleAudio(a){ if (a.paused) tryPlay(a); else {cancelFade(a);a.pause();} }
 function quiet(on){ $('scene').classList.toggle('quiet', on); if (on) $('panel').classList.add('hidden'); }
 let paidMode=false, admitted=false,roomTimer=null,roomEpoch=0,roomOpening=false,passRoom='',testMode=false;
+let roomDeadline=0,roomExpired=false,checkRoomClock=null;
 const isFreeRoom=()=>false;
 const requestedRoom=originalRooms.find(r=>r.visual===new URLSearchParams(location.search).get('space'));
 const enterLabel=requestedRoom?'Enter '+requestedRoom.name:'Enter the Sanctuary';
@@ -335,9 +337,9 @@ function updateAccess(x){paidMode=x.paidMode;admitted=x.admitted;testMode=!!x.te
 async function refreshAccess(){try{const r=await fetch('/api/access',{cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();if(typeof x.paidMode!=='boolean'||typeof x.admitted!=='boolean')throw Error();updateAccess(x);return true;}catch{$('passStatus').textContent='Access status unavailable. Please reload.';$('offerLabel').textContent='WELCOME TO STILL WATERS';$('passHeadline').textContent='A moment of peace awaits.';$('passAmount').hidden=true;$('passPrice').hidden=true;$('enterBtn').disabled=true;$('buyBtn').hidden=true;return false;}}
 async function getRoomAccess(room){const r=await fetch('/api/access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room}),cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();if(typeof x.allowed!=='boolean')throw Error();updateAccess(x);return x;}
 function fadeStop(){[nature,music].forEach(a=>{cancelFade(a);const start=a.volume,at=performance.now();const t=setInterval(()=>{const f=Math.min(1,(performance.now()-at)/650);a.volume=start*(1-f);if(f===1){cancelFade(a);a.pause();}},40);fadeTimers.set(a,t);});}
-function expireRoom(room){clearInterval(roomTimer);roomTimer=null;roomEpoch++;$('previewClock').hidden=true;leavePresence();if($('journalWrap').open)$('journalWrap').close();if($('farewell').open)$('farewell').close();fadeStop();$('sceneVideo').pause();openPass(room.visual,true);}
-function startRoomClock(room,x){clearInterval(roomTimer);const epoch=++roomEpoch;if(!x.paidMode||isFreeRoom(room.visual))return;let end=x.expiresAt,preview=x.preview,lastCheck=Date.now(),busy=false;
- const tick=async()=>{if(epoch!==roomEpoch)return;const sec=Math.max(0,Math.ceil((end-Date.now())/1000));if(preview){$('previewClock').hidden=false;$('previewClock').textContent=(sec<=10?'Preview ending · ':'Free preview · ')+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}if(sec<=0){expireRoom(room);return;}if(!preview&&!busy&&Date.now()-lastCheck>20000){busy=true;lastCheck=Date.now();try{const y=await getRoomAccess(room.visual);if(epoch!==roomEpoch)return;if(!y.allowed||y.preview){expireRoom(room);return;}if(!y.paidMode){clearInterval(roomTimer);roomTimer=null;return;}end=y.expiresAt;}catch{if(epoch===roomEpoch)expireRoom(room);}finally{busy=false;}}};roomTimer=setInterval(tick,250);tick();}
+function expireRoom(room){if(roomExpired)return;roomExpired=true;checkRoomClock=null;clearInterval(roomTimer);roomTimer=null;roomEpoch++;$('previewClock').hidden=true;leavePresence();if($('journalWrap').open)$('journalWrap').close();if($('farewell').open)$('farewell').close();if(document.hidden)stopAll();else fadeStop();$('sceneVideo').pause();openPass(room.visual,true);}
+function startRoomClock(room,x){clearInterval(roomTimer);const epoch=++roomEpoch;if(!x.paidMode||isFreeRoom(room.visual))return;let end=x.expiresAt,preview=x.preview,lastCheck=Date.now(),busy=false;roomDeadline=end;
+ const tick=async()=>{if(epoch!==roomEpoch)return;const sec=Math.max(0,Math.ceil((end-Date.now())/1000));if(preview){$('previewClock').hidden=false;$('previewClock').textContent=(sec<=10?'Preview ending · ':'Free preview · ')+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}if(sec<=0){expireRoom(room);return;}if(!preview&&!busy&&Date.now()-lastCheck>20000){busy=true;lastCheck=Date.now();try{const y=await getRoomAccess(room.visual);if(epoch!==roomEpoch)return;if(!y.allowed||y.preview){expireRoom(room);return;}if(!y.paidMode){clearInterval(roomTimer);roomTimer=null;roomDeadline=0;checkRoomClock=null;return;}end=y.expiresAt;roomDeadline=end;}catch{if(epoch===roomEpoch)expireRoom(room);}finally{busy=false;}}};checkRoomClock=tick;roomTimer=setInterval(tick,250);tick();}
 function openPass(room='',expired=false){passRoom=room;const d=$('passDialog');$('passDialogTitle').textContent=expired?'Stay a little longer.':'A whole day of peace.';$('passDialogStatus').textContent=testMode?'Test checkout — no real payment.':'';$('passConsent').checked=false;$('payNow').disabled=true;$('passReceipt').hidden=!$('heartCode').value;$('passReceipt').textContent=$('heartCode').value?'Your message code: '+$('heartCode').value:'';if(!d.open)d.showModal();}
 function closePass(){if($('passDialog').open)$('passDialog').close();lobby();}
 $('enterBtn').disabled=true;refreshAccess();
@@ -375,7 +377,11 @@ $('shareEntry').oninput=$('shareConsent').onchange=shareReady;
 $('shareSend').onclick=async()=>{if(shareBusy||!currentRoom||!$('shareConsent').checked||!$('shareEntry').value.trim())return;shareBusy=true;shareReady();const room=currentRoom.visual,body=$('shareEntry').value.trim();$('shareStatus').textContent='Sending…';$('heartReceipt').hidden=true;$('heartCode').value='';try{const code=crypto.randomUUID();const {error}=await sw.rpc('sw_contact_send',{p_category:'heart',p_room:room,p_body:body,p_code:code,p_consent:true});if(error)throw error;$('shareStatus').textContent='Your message has been received.';$('heartCode').value=code;if($('passDialog').open){$('passReceipt').hidden=false;$('passReceipt').textContent='Your message code: '+code;}$('heartReceipt').hidden=false;$('shareEntry').value='';$('shareConsent').checked=false;}catch{$('shareStatus').textContent='Unable to confirm delivery. Please try again later.';}finally{shareBusy=false;shareReady();}};
 $('heartCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('heartCode').value);$('shareStatus').textContent='Code copied. Keep it somewhere private.';}catch{$('heartCode').select();$('shareStatus').textContent='Select and copy the code manually.';}};
 
-document.addEventListener('visibilitychange', ()=>{ if (document.hidden) { stopAll(); } });
+// Background listening is intentional. Never restart sound the listener has paused.
+document.addEventListener('visibilitychange',()=>{if(checkRoomClock)checkRoomClock();});
+// Media progress provides an additional deadline check if background timers are delayed.
+[nature,music].forEach(a=>a.addEventListener('timeupdate',()=>{if(roomDeadline && !roomExpired && Date.now()>=roomDeadline && checkRoomClock)checkRoomClock();}));
+window.addEventListener('pagehide',stopAll);
 setBackground($('gateBg'), assets.hero);
 setBackground($('lobbyBg'), assets.hero);
 renderCards();
