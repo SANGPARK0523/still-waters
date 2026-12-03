@@ -109,6 +109,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
 .ambient-peer.hearth::after{display:none}
 @keyframes hearthBreathe{from{opacity:.77;transform:scale(.94)}to{opacity:1;transform:scale(1.07)}}
 @media(prefers-reduced-motion:reduce){.ambient-peer.hearth,.ambient-peer.hearth::before{transition:none;animation:none}}
+#previewClock{position:fixed;right:16px;top:90px;z-index:8;background:#14251ee8;border:1px solid #d8c6a966;border-radius:18px;padding:9px 14px;font-size:13px;color:#f0dfb8;pointer-events:none}#passDialog{width:min(465px,88vw);max-height:85dvh;overflow:auto;border:1px solid #d8c6a966;background:#172923;color:#f0e8d8;border-radius:24px;padding:28px;text-align:center}#passDialog::backdrop{background:#0b1513bb;backdrop-filter:blur(12px)}#passDialog h2{font:32px Georgia,serif}#passDialog p{line-height:1.6}#passDialog a{color:#e9d3a5}#passDialog label{display:block;text-align:left;font-size:13px;margin:18px 0}#passDialog button{margin:5px 0;width:100%}.pass-tag{display:block;color:#e5d4ad;font-size:12px;margin:8px 0}.pass-price{font:36px Georgia,serif;color:#e8d5ad}.quiet #previewClock{display:block}@media(max-width:650px){#previewClock{top:auto;bottom:12px;right:12px;font-size:12px}}[hidden]{display:none!important}
 </style>
 <style>
 .ambient-peer.seated-candle{transform:translate(-50%,-100%);filter:drop-shadow(0 0 3px #e6ac65);isolation:isolate}
@@ -136,7 +137,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
         <button class="primary" id="enterBtn" disabled>Enter the Sanctuary</button>
         <button id="buyBtn" hidden>Get a 24-hour pass · $1 CAD</button><button id="previewSoundBtn">Preview / pause music</button>
       </div>
-      <p><a href="/reflections.html">Quiet Reflections</a> &nbsp;·&nbsp; <a href="/about.html">About &amp; access</a> &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/contact.html">Contact</a></p><details class="space-directory"><summary>Explore our seven peaceful spaces</summary><ul><li><a href="/forest.html">The Quiet Forest</a></li><li><a href="/cabin.html">The Cozy Cabin</a></li><li><a href="/ocean.html">The Peaceful Shore</a></li><li><a href="/chapel.html">The Prayer Chapel</a></li><li><a href="/garden.html">The Garden of Hope</a></li><li><a href="/night.html">The Starlit Hill</a></li><li><a href="/cathedral.html">The Sacred Cathedral</a></li></ul></details><div class="notice">This sanctuary is not a substitute for professional care. In Canada, call 911 for immediate danger or call or text 988 for suicide crisis support. Elsewhere, contact your local emergency or crisis service.</div>
+      <p><a href="/reflections.html">Quiet Reflections</a> &nbsp;·&nbsp; <a href="/about.html">About &amp; access</a> &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms.html">Terms &amp; refunds</a> &nbsp;·&nbsp; <a href="/contact.html">Contact</a></p><details class="space-directory"><summary>Explore our seven peaceful spaces</summary><ul><li><a href="/forest.html">The Quiet Forest</a></li><li><a href="/cabin.html">The Cozy Cabin</a></li><li><a href="/ocean.html">The Peaceful Shore</a></li><li><a href="/chapel.html">The Prayer Chapel</a></li><li><a href="/garden.html">The Garden of Hope</a></li><li><a href="/night.html">The Starlit Hill</a></li><li><a href="/cathedral.html">The Sacred Cathedral</a></li></ul></details><div class="notice">This sanctuary is not a substitute for professional care. In Canada, call 911 for immediate danger or call or text 988 for suicide crisis support. Elsewhere, contact your local emergency or crisis service.</div>
     </div>
   </div>
 </section>
@@ -150,7 +151,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
       <p>Choose a place that feels right for you today. There is no rush, and nothing you need to accomplish.</p>
     </div>
     <div class="cards" id="cards"></div>
-    <div class="actions"><button id="backHomeBtn">Home</button></div>
+    <div class="actions"><button id="backHomeBtn">Home</button><button id="lobbyBuy" hidden>Get a 24-hour pass · $1 CAD</button></div>
   </div>
 </section>
 <section id="scene" class="screen hidden">
@@ -166,7 +167,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
         <button id="presenceBtn" aria-pressed="false">Join shared silence</button><button id="quietBtn">Just the view</button>
       </div>
     </div>
-    <div id="presenceDisplay" aria-live="polite" style="position:absolute;right:24px;bottom:24px;max-width:45%;text-align:right;pointer-events:none" hidden></div><div class="scene-copy fadein" id="sceneCopy">
+    <div id="previewClock" hidden role="status"></div><div id="presenceDisplay" aria-live="polite" style="position:absolute;right:24px;bottom:24px;max-width:45%;text-align:right;pointer-events:none" hidden></div><div class="scene-copy fadein" id="sceneCopy">
       <small class="eyebrow" id="sceneEn"></small>
       <h2 id="sceneName"></h2>
       <div class="sub" id="sceneSubtitle"></div>
@@ -246,12 +247,13 @@ async function tryPlay(audioObj){
   catch(err) { if(fadeTimers.get(audioObj)===timer)cancelFade(audioObj); $('status').textContent='Playback unavailable. Please tap play again.'; $('panel').classList.remove('hidden'); }
 }
 function stopAll(){ [nature,music].forEach(a=>{cancelFade(a);a.pause();}); }
-function leaveScene(){if($("journalWrap").open)$("journalWrap").close();leavePresence();const v=$("sceneVideo");v.pause();v.removeAttribute("src");v.hidden=true;currentRoom=null;}
+function leaveScene(){clearInterval(roomTimer);roomTimer=null;$("previewClock").hidden=true;roomEpoch++;if($("journalWrap").open)$("journalWrap").close();leavePresence();const v=$("sceneVideo");v.pause();v.removeAttribute("src");v.hidden=true;currentRoom=null;}
 function home(){ leaveScene(); stopAll(); music.src=assets.musicAudio; show('gate'); $('panel').classList.add('hidden'); }
 function lobby(){ leaveScene(); stopAll(); show('lobby'); $('panel').classList.add('hidden'); }
 async function chooseRoom(index){
- if(paidMode){await refreshAccess();if(!admitted){home();return;}}
-  const room = rooms[index];
+  if(roomOpening)return;const room=rooms[index];if(!room)return;
+  roomOpening=true;let permission;try{permission=await getRoomAccess(room.visual);}catch{alert('Unable to check access. Please try again.');return;}finally{roomOpening=false;}
+  if(!permission.allowed){openPass(room.visual,false);return;}
   leaveScene();currentRoom=room; $("presenceBtn").textContent="Join shared silence";$("presenceBtn").setAttribute("aria-pressed","false");
   setBackground($('sceneBg'), room.image);
   $('scene').dataset.cabinHearth=String(isOriginalCabin(room));
@@ -273,6 +275,7 @@ async function chooseRoom(index){
   updateVolume();
   if (!sacred) tryPlay(nature);
   tryPlay(music);
+  startRoomClock(room,permission);
 }
 window.chooseRoom = chooseRoom;
 function renderCards(){
@@ -283,7 +286,7 @@ function renderCards(){
         <h3>${escapeHtml(room.name)}</h3>
         <small>${escapeHtml(room.en)}</small>
         <p>${escapeHtml(room.subtitle)}</p>
-        <span>Step inside →</span>
+        <span class="pass-tag">${!paidMode||isFreeRoom(room.visual)?"Free access":admitted?"Full access":"1-minute free preview"}</span><span>Step inside →</span>
       </div>
     </button>
   `).join('');
@@ -291,37 +294,27 @@ function renderCards(){
 function toggleSettings(){ $('panel').classList.toggle('hidden'); }
 function toggleAudio(a){ if (a.paused) tryPlay(a); else {cancelFade(a);a.pause();} }
 function quiet(on){ $('scene').classList.toggle('quiet', on); if (on) $('panel').classList.add('hidden'); }
-let paidMode=false, admitted=false;
+let paidMode=false, admitted=false,roomTimer=null,roomEpoch=0,roomOpening=false,passRoom='',testMode=false;
+const isFreeRoom=r=>r==='forest'||r==='chapel';
 const requestedRoom=originalRooms.find(r=>r.visual===new URLSearchParams(location.search).get('space'));
 const enterLabel=requestedRoom?'Enter '+requestedRoom.name:'Enter the Sanctuary';
-async function refreshAccess(){
-  try{
-    const r=await fetch('/api/access',{cache:'no-store'});
-    if(!r.ok)throw Error();
-    const x=await r.json();
-    if(typeof x.paidMode!=='boolean'||typeof x.admitted!=='boolean')throw Error();
-    paidMode=x.paidMode;admitted=x.admitted;
-    $('passHeadline').textContent=paidMode?'One Dollar. A Whole Day of Peace.':'Free for Everyone';
-    $('passPrice').hidden=false;
-    $('passPrice').textContent=paidMode?'24-hour pass · $1 CAD':'Seven peaceful spaces. No sign-up. No payment. No pressure.';
-    $('passStatus').textContent=paidMode?(admitted?'Your pass is active.':'A pass is required to enter.'):'Come as you are. Stay as long as you need.';
-    $('enterBtn').textContent=enterLabel+(paidMode?'':' — Free');
-    $('enterBtn').disabled=paidMode&&!admitted;
-    $('enterBtn').hidden=paidMode&&!admitted;
-    $('buyBtn').hidden=!paidMode||admitted;
-  }catch(e){
-    paidMode=true;admitted=false;
-    $('passHeadline').textContent='A moment of peace awaits.';
-    $('passPrice').hidden=true;$('passPrice').textContent='';
-    $('passStatus').textContent='Access status unavailable. Please reload.';
-    $('enterBtn').textContent=enterLabel;$('enterBtn').hidden=false;$('enterBtn').disabled=true;
-    $('buyBtn').hidden=true;
-  }
-}
+function updateAccess(x){paidMode=x.paidMode;admitted=x.admitted;testMode=!!x.testMode;
+ $('passHeadline').textContent=paidMode?'SPECIAL LAUNCH OFFER · One Dollar. A Whole Day of Peace.':'Free for Everyone';
+ $('passPrice').hidden=false;$('passPrice').textContent=paidMode?'$1 CAD · Seven spaces · 24 hours · No automatic renewal':'Seven peaceful spaces. No sign-up. No payment. No pressure.';
+ $('passStatus').textContent=paidMode?(testMode?'TEST MODE — no real charges. ': '')+(admitted?'Your day pass is active.':'Two free spaces · 1-minute previews of the other five.'):'Come as you are. Stay as long as you need.';
+ $('enterBtn').textContent=paidMode?(requestedRoom?enterLabel:'Explore Free Spaces'):enterLabel+' — Free';$('enterBtn').disabled=false;$('enterBtn').hidden=false;$('buyBtn').hidden=!paidMode||admitted;$('lobbyBuy').hidden=!paidMode||admitted;renderCards();}
+async function refreshAccess(){try{const r=await fetch('/api/access',{cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();if(typeof x.paidMode!=='boolean'||typeof x.admitted!=='boolean')throw Error();updateAccess(x);return true;}catch{$('passStatus').textContent='Access status unavailable. Please reload.';$('enterBtn').disabled=true;$('buyBtn').hidden=true;return false;}}
+async function getRoomAccess(room){const r=await fetch('/api/access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room}),cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();if(typeof x.allowed!=='boolean')throw Error();updateAccess(x);return x;}
+function fadeStop(){[nature,music].forEach(a=>{cancelFade(a);const start=a.volume,at=performance.now();const t=setInterval(()=>{const f=Math.min(1,(performance.now()-at)/650);a.volume=start*(1-f);if(f===1){cancelFade(a);a.pause();}},40);fadeTimers.set(a,t);});}
+function expireRoom(room){clearInterval(roomTimer);roomTimer=null;roomEpoch++;$('previewClock').hidden=true;leavePresence();if($('journalWrap').open)$('journalWrap').close();if($('farewell').open)$('farewell').close();fadeStop();$('sceneVideo').pause();openPass(room.visual,true);}
+function startRoomClock(room,x){clearInterval(roomTimer);const epoch=++roomEpoch;if(!x.paidMode||isFreeRoom(room.visual))return;let end=x.expiresAt,preview=x.preview,lastCheck=Date.now(),busy=false;
+ const tick=async()=>{if(epoch!==roomEpoch)return;const sec=Math.max(0,Math.ceil((end-Date.now())/1000));if(preview){$('previewClock').hidden=false;$('previewClock').textContent=(sec<=10?'Preview ending · ':'Free preview · ')+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}if(sec<=0){expireRoom(room);return;}if(!preview&&!busy&&Date.now()-lastCheck>20000){busy=true;lastCheck=Date.now();try{const y=await getRoomAccess(room.visual);if(epoch!==roomEpoch)return;if(!y.allowed||y.preview){expireRoom(room);return;}if(!y.paidMode){clearInterval(roomTimer);roomTimer=null;return;}end=y.expiresAt;}catch{if(epoch===roomEpoch)expireRoom(room);}finally{busy=false;}}};roomTimer=setInterval(tick,250);tick();}
+function openPass(room='',expired=false){passRoom=room;const d=$('passDialog');$('passDialogTitle').textContent=expired?'Stay a little longer.':'A whole day of peace.';$('passDialogStatus').textContent=testMode?'Test checkout — no real payment.':'';$('passConsent').checked=false;$('payNow').disabled=true;$('passReceipt').hidden=!$('heartCode').value;$('passReceipt').textContent=$('heartCode').value?'Your message code: '+$('heartCode').value:'';if(!d.open)d.showModal();}
+function closePass(){if($('passDialog').open)$('passDialog').close();lobby();}
 $('enterBtn').disabled=true;refreshAccess();
-$('enterBtn').addEventListener('click', async()=>{await refreshAccess();if(!paidMode||admitted){if(!$('enterBtn').disabled){const requested=new URLSearchParams(location.search).get('space');await spacesReady;const index=rooms.findIndex(r=>r.visual===requested);if(index>=0){history.replaceState(null,'',location.pathname);await chooseRoom(index);}else{lobby();music.src=assets.musicAudio; $('musicVol').value=30;updateVolume();tryPlay(music);}}}});
-$('buyBtn').addEventListener('click',async()=>{try{$('buyBtn').disabled=true;const r=await fetch('/api/checkout',{method:'POST'});const x=await r.json();if(!r.ok||!x.url)throw Error();location.href=x.url;}catch(e){$('passStatus').textContent='Checkout unavailable. Please try again.';$('buyBtn').disabled=false;}});
-
+$('enterBtn').addEventListener('click',async()=>{if(!await refreshAccess())return;const requested=new URLSearchParams(location.search).get('space');await spacesReady;const index=rooms.findIndex(r=>r.visual===requested);if(index>=0){history.replaceState(null,'',location.pathname);await chooseRoom(index);}else lobby();});
+$('buyBtn').onclick=()=>openPass(requestedRoom?.visual||'');$('lobbyBuy').onclick=()=>openPass();
+window.addEventListener('DOMContentLoaded',()=>{$('passConsent').onchange=()=>$('payNow').disabled=!$('passConsent').checked;$('passBack').onclick=closePass;$('passDialog').addEventListener('cancel',e=>{e.preventDefault();closePass();});$('payNow').onclick=async()=>{if(!$('passConsent').checked)return;$('payNow').disabled=true;try{const r=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accepted:true,room:passRoom})});const x=await r.json();if(!r.ok||!x.url)throw Error();location.assign(x.url);}catch{$('passDialogStatus').textContent='Checkout unavailable. Please try again or contact us.';$('payNow').disabled=false;}};const q=new URLSearchParams(location.search);if(q.get('checkout'))$('passStatus').textContent='If payment was completed, your pass can be recovered in this browser. Contact us if needed.';});
 $('previewSoundBtn').addEventListener('click', async ()=>{ updateVolume(); if(music.paused) { try { await tryPlay(music); } catch(e) { $('previewSoundBtn').textContent='Tap to retry music'; } } else { music.pause(); } });
 let farewellDestination=null;
 function offerFarewell(destination){farewellDestination=destination;$('farewell').showModal();}
@@ -350,7 +343,7 @@ $('downloadEntryBtn').onclick=()=>{if(!$('entry').value.trim()){$('journalStatus
 let shareBusy=false;
 function shareReady(){ $('shareSend').disabled=shareBusy||!$('shareEntry').value.trim()||!$('shareConsent').checked||!currentRoom; }
 $('shareEntry').oninput=$('shareConsent').onchange=shareReady;
-$('shareSend').onclick=async()=>{if(shareBusy||!currentRoom||!$('shareConsent').checked||!$('shareEntry').value.trim())return;shareBusy=true;shareReady();const room=currentRoom.visual,body=$('shareEntry').value.trim();$('shareStatus').textContent='Sending…';$('heartReceipt').hidden=true;$('heartCode').value='';try{const code=crypto.randomUUID();const {error}=await sw.rpc('sw_contact_send',{p_category:'heart',p_room:room,p_body:body,p_code:code,p_consent:true});if(error)throw error;$('shareStatus').textContent='Your message has been received.';$('heartCode').value=code;$('heartReceipt').hidden=false;$('shareEntry').value='';$('shareConsent').checked=false;}catch{$('shareStatus').textContent='Unable to confirm delivery. Please try again later.';}finally{shareBusy=false;shareReady();}};
+$('shareSend').onclick=async()=>{if(shareBusy||!currentRoom||!$('shareConsent').checked||!$('shareEntry').value.trim())return;shareBusy=true;shareReady();const room=currentRoom.visual,body=$('shareEntry').value.trim();$('shareStatus').textContent='Sending…';$('heartReceipt').hidden=true;$('heartCode').value='';try{const code=crypto.randomUUID();const {error}=await sw.rpc('sw_contact_send',{p_category:'heart',p_room:room,p_body:body,p_code:code,p_consent:true});if(error)throw error;$('shareStatus').textContent='Your message has been received.';$('heartCode').value=code;if($('passDialog').open){$('passReceipt').hidden=false;$('passReceipt').textContent='Your message code: '+code;}$('heartReceipt').hidden=false;$('shareEntry').value='';$('shareConsent').checked=false;}catch{$('shareStatus').textContent='Unable to confirm delivery. Please try again later.';}finally{shareBusy=false;shareReady();}};
 $('heartCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('heartCode').value);$('shareStatus').textContent='Code copied. Keep it somewhere private.';}catch{$('heartCode').select();$('shareStatus').textContent='Select and copy the code manually.';}};
 
 document.addEventListener('visibilitychange', ()=>{ if (document.hidden) { stopAll(); } });
@@ -425,5 +418,5 @@ function leavePresence(){const ch=presenceChannel;presenceChannel=null;myPresenc
 $('presenceBtn').onclick=()=>{if(presenceChannel){leavePresence();$('presenceBtn').textContent='Join shared silence';$('presenceBtn').setAttribute('aria-pressed','false');return;}if(!swLive||!currentRoom){$('presenceBtn').textContent='Shared silence unavailable';return;}const room=currentRoom;myPresenceKey=crypto.randomUUID();const ch=swLive.channel(swTopic,{config:{private:false,presence:{enabled:true,key:myPresenceKey}}});presenceChannel=ch;$('presenceBtn').textContent='Leave shared silence';$('presenceBtn').setAttribute('aria-pressed','true');$('presenceDisplay').hidden=false;$('presenceDisplay').textContent='Connecting…';let tracked=false;const sync=()=>{if(presenceChannel!==ch||!tracked)return;const peers=swEntries(ch).filter(x=>x.room===room.visual);if(!peers.some(x=>x.key.startsWith(myPresenceKey+':'))){$('presenceDisplay').textContent='Connected · waiting for presence sync…';return;}$('presenceDisplay').textContent=peers.length+' sharing silence (including you)';drawAmbient(peers,room);};ch.on('presence',{event:'sync'},sync).subscribe(async status=>{if(presenceChannel!==ch)return;if(status==='SUBSCRIBED'){tracked=false;$('presenceDisplay').textContent='Connecting…';try{const result=await ch.track({room:room.visual,avatar:['light','star','candle'].includes(room.avatar_type)?room.avatar_type:'light'});if(presenceChannel!==ch)return;tracked=result==='ok';if(tracked)sync();else $('presenceDisplay').textContent='Shared silence unavailable';}catch{if(presenceChannel===ch)$('presenceDisplay').textContent='Shared silence unavailable';}}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){tracked=false;clearAmbient();$('presenceDisplay').textContent='Reconnecting to shared silence…';}});};
 window.addEventListener('pagehide',leavePresence);const spacesReady=loadSpaces();
 </script>
-<script defer src="/_vercel/insights/script.js"></script><dialog id="farewell" aria-labelledby="farewellTitle"><small class="eyebrow">STILL WATERS · UNTIL NEXT TIME</small><h2 id="farewellTitle">Carry a little peace with you.</h2><p>You don't have to have everything figured out today.</p><p>May you find a little peace in the moments ahead.<br>Rest here whenever you need.<br>You are always welcome.</p><div class="actions"><button class="primary" id="farewellContinue">Continue</button><button id="farewellStay">Stay a little longer</button></div></dialog></body>
+<script defer src="/_vercel/insights/script.js"></script><dialog id="farewell" aria-labelledby="farewellTitle"><small class="eyebrow">STILL WATERS · UNTIL NEXT TIME</small><h2 id="farewellTitle">Carry a little peace with you.</h2><p>You don't have to have everything figured out today.</p><p>May you find a little peace in the moments ahead.<br>Rest here whenever you need.<br>You are always welcome.</p><div class="actions"><button class="primary" id="farewellContinue">Continue</button><button id="farewellStay">Stay a little longer</button></div></dialog><dialog id="passDialog" aria-labelledby="passDialogTitle"><small class="eyebrow">STILL WATERS · SPECIAL LAUNCH OFFER</small><h2 id="passDialogTitle">Stay a little longer.</h2><p>If you found a little peace here, you are welcome to stay.</p><p>One Dollar. A Whole Day of Peace.</p><div class="pass-price">$1 CAD</div><p>Seven peaceful spaces · 24 hours from payment<br>No subscription. No automatic renewal.<br>Access stays in this browser.</p><label><input type="checkbox" id="passConsent"> I have read the <a href="/terms.html" target="_blank" rel="noopener">terms and refund policy</a> and <a href="/privacy.html" target="_blank" rel="noopener">privacy notice</a>.</label><button class="primary" id="payNow" disabled>Continue my moment of peace</button><button id="passBack">Return to free spaces</button><p id="passDialogStatus" role="status"></p><p id="passReceipt" hidden style="overflow-wrap:anywhere;user-select:all"></p><p><a href="/contact.html" target="_blank" rel="noopener">Need help with a payment?</a></p></dialog></body>
 </html>
