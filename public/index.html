@@ -110,6 +110,30 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
 @keyframes hearthBreathe{from{opacity:.77;transform:scale(.94)}to{opacity:1;transform:scale(1.07)}}
 @media(prefers-reduced-motion:reduce){.ambient-peer.hearth,.ambient-peer.hearth::before{transition:none;animation:none}}
 #previewClock{position:fixed;right:16px;top:90px;z-index:8;background:#14251ee8;border:1px solid #d8c6a966;border-radius:18px;padding:9px 14px;font-size:13px;color:#f0dfb8;pointer-events:none}#passDialog{width:min(465px,88vw);max-height:85dvh;overflow:auto;border:1px solid #d8c6a966;background:#172923;color:#f0e8d8;border-radius:24px;padding:28px;text-align:center}#passDialog::backdrop{background:#0b1513bb;backdrop-filter:blur(12px)}#passDialog h2{font:32px Georgia,serif}#passDialog p{line-height:1.6}#passDialog a{color:#e9d3a5}#passDialog label{display:block;text-align:left;font-size:13px;margin:18px 0}#passDialog button{margin:5px 0;width:100%}.pass-tag{display:block;color:#e5d4ad;font-size:12px;margin:8px 0}.pass-price{font:36px Georgia,serif;color:#e8d5ad}.quiet #previewClock{display:block}@media(max-width:650px){#previewClock{top:auto;bottom:12px;right:12px;font-size:12px}}[hidden]{display:none!important}
+
+/* 3.0.1: launch landing, with server-confirmed access state */
+#gate .content{justify-content:center;align-items:center;padding:clamp(18px,4vw,48px)}
+#gate .overlay{background:linear-gradient(180deg,#08161042,#09161086 50%,#081610ac)}
+#gate .hero-card{width:min(760px,100%);max-width:760px;text-align:center;background:rgba(15,29,24,.79);padding:clamp(20px,4vw,40px);border-color:#e8d8b738}
+#gate .hero-card h1{font-size:clamp(44px,7vw,76px);line-height:1.05;margin:10px 0}
+#gate .hero-card h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(22px,4vw,36px);color:var(--accent);margin:0 0 16px}
+#gate .shared-intro{font-size:14px;max-width:560px;margin:12px auto 20px}
+#gate .shared-intro strong{display:block;font:normal clamp(18px,3vw,23px) Georgia,serif;margin-bottom:8px}
+#gate .pass-intro{background:#e8d8b70b;border:1px solid #e8d8b75e;padding:18px 16px;margin:0 auto;max-width:560px}
+#gate #offerLabel{display:block;font-size:10px;letter-spacing:2.5px;color:var(--accent);margin-bottom:8px}
+#gate #passHeadline{display:block;font-size:clamp(21px,3.6vw,29px);line-height:1.25}
+#gate #passAmount{display:block;font:normal clamp(36px,6vw,56px) Georgia,serif;color:var(--accent);margin:8px 0 4px;line-height:1.1}
+#gate #passPrice{margin-top:8px;font-size:14px}
+#gate #passStatus{margin-top:6px;font-size:12px}
+#gate .gate-actions{justify-content:center;gap:10px;margin:18px 0}
+#gate .gate-actions button{min-height:44px}
+#gate #buyBtn{order:0}#gate #enterBtn{order:1}#gate #previewSoundBtn{order:2;font-size:12px}
+#gate .gate-links{font-size:12px;line-height:1.8}
+#gate .space-directory{text-align:left;max-width:560px;margin:12px auto}
+#gate .notice{font-size:11px;line-height:1.6;text-align:left;max-width:560px;margin:12px auto 0}
+#gate .release-note{font-size:10px;letter-spacing:1px;opacity:.55;margin-top:12px}
+@media(max-width:540px){#gate .gate-actions{flex-direction:column}#gate .gate-actions button{width:100%}#gate .hero-card{padding:22px 16px}#gate .shared-intro{margin-bottom:14px}}
+
 </style>
 <style>
 .ambient-peer.seated-candle{transform:translate(-50%,-100%);filter:drop-shadow(0 0 3px #e6ac65);isolation:isolate}
@@ -130,14 +154,15 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
       <small class="eyebrow">FIND PEACE · SHARE SILENCE · FEEL CONNECTED</small>
       <h1>Still Waters</h1>
       <h2>Alone, but not lonely.</h2>
-      <p>When life feels overwhelming, you are welcome here. Find a quiet place to rest with gentle music and nature sounds, or join others in a shared moment of peace.</p>
-      <p class="shared-intro"><strong>Different lives. Different places. One shared silence.</strong><br>When others join, their presence appears as gentle lights, stars or candles. No chat, no names, no pressure. Rest alone or together — the choice is yours.</p>
-      <div class="pass-intro"><strong id="passHeadline">A moment of peace awaits.</strong><span id="passPrice" hidden></span><span id="passStatus" role="status">Checking access…</span></div>
-      <div class="actions">
+      <p class="shared-intro"><strong>Different lives. Different places.<br>One shared silence.</strong>Rest with gentle music and nature sounds. When others join, their presence appears as soft lights, stars or candles. No chat, no names, no pressure.</p>
+      <div class="pass-intro" id="launchOffer" aria-live="polite"><small id="offerLabel">WELCOME TO STILL WATERS</small><strong id="passHeadline">A moment of peace awaits.</strong><span id="passAmount" hidden></span><span id="passPrice" hidden></span><span id="passStatus" role="status">Checking access…</span></div>
+      <div class="actions gate-actions">
+        <button id="buyBtn" class="primary" hidden>Get Your Day Pass</button>
         <button class="primary" id="enterBtn" disabled>Enter the Sanctuary</button>
-        <button id="buyBtn" hidden>Get a 24-hour pass · $1 CAD</button><button id="previewSoundBtn">Preview / pause music</button>
+        <button id="previewSoundBtn">Preview / pause music</button>
       </div>
-      <p><a href="/reflections.html">Quiet Reflections</a> &nbsp;·&nbsp; <a href="/about.html">About &amp; access</a> &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms.html">Terms &amp; refunds</a> &nbsp;·&nbsp; <a href="/contact.html">Contact</a></p><details class="space-directory"><summary>Explore our seven peaceful spaces</summary><ul><li><a href="/forest.html">The Quiet Forest</a></li><li><a href="/cabin.html">The Cozy Cabin</a></li><li><a href="/ocean.html">The Peaceful Shore</a></li><li><a href="/chapel.html">The Prayer Chapel</a></li><li><a href="/garden.html">The Garden of Hope</a></li><li><a href="/night.html">The Starlit Hill</a></li><li><a href="/cathedral.html">The Sacred Cathedral</a></li></ul></details><div class="notice">This sanctuary is not a substitute for professional care. In Canada, call 911 for immediate danger or call or text 988 for suicide crisis support. Elsewhere, contact your local emergency or crisis service.</div>
+      <p class="gate-links"><a href="/reflections.html">Quiet Reflections</a> &nbsp;·&nbsp; <a href="/about.html">About &amp; access</a> &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms.html">Terms &amp; refunds</a> &nbsp;·&nbsp; <a href="/contact.html">Contact</a></p><details class="space-directory"><summary>Explore our seven peaceful spaces</summary><ul><li><a href="/forest.html">The Quiet Forest</a></li><li><a href="/cabin.html">The Cozy Cabin</a></li><li><a href="/ocean.html">The Peaceful Shore</a></li><li><a href="/chapel.html">The Prayer Chapel</a></li><li><a href="/garden.html">The Garden of Hope</a></li><li><a href="/night.html">The Starlit Hill</a></li><li><a href="/cathedral.html">The Sacred Cathedral</a></li></ul></details><div class="notice">This sanctuary is not a substitute for professional care. In Canada, call 911 for immediate danger or call or text 988 for suicide crisis support. Elsewhere, contact your local emergency or crisis service.</div>
+      <div class="release-note">STILL WATERS · 3.0.1</div>
     </div>
   </div>
 </section>
@@ -299,11 +324,15 @@ const isFreeRoom=r=>r==='forest'||r==='chapel';
 const requestedRoom=originalRooms.find(r=>r.visual===new URLSearchParams(location.search).get('space'));
 const enterLabel=requestedRoom?'Enter '+requestedRoom.name:'Enter the Sanctuary';
 function updateAccess(x){paidMode=x.paidMode;admitted=x.admitted;testMode=!!x.testMode;
- $('passHeadline').textContent=paidMode?'SPECIAL LAUNCH OFFER · One Dollar. A Whole Day of Peace.':'Free for Everyone';
- $('passPrice').hidden=false;$('passPrice').textContent=paidMode?'$1 CAD · Seven spaces · 24 hours · No automatic renewal':'Seven peaceful spaces. No sign-up. No payment. No pressure.';
- $('passStatus').textContent=paidMode?(testMode?'TEST MODE — no real charges. ': '')+(admitted?'Your day pass is active.':'Two free spaces · 1-minute previews of the other five.'):'Come as you are. Stay as long as you need.';
- $('enterBtn').textContent=paidMode?(requestedRoom?enterLabel:'Explore Free Spaces'):enterLabel+' — Free';$('enterBtn').disabled=false;$('enterBtn').hidden=false;$('buyBtn').hidden=!paidMode||admitted;$('lobbyBuy').hidden=!paidMode||admitted;renderCards();}
-async function refreshAccess(){try{const r=await fetch('/api/access',{cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();if(typeof x.paidMode!=='boolean'||typeof x.admitted!=='boolean')throw Error();updateAccess(x);return true;}catch{$('passStatus').textContent='Access status unavailable. Please reload.';$('enterBtn').disabled=true;$('buyBtn').hidden=true;return false;}}
+ const offer=paidMode&&!admitted;
+ $('offerLabel').textContent=paidMode?(admitted?'YOUR DAY PASS':(testMode?'SPECIAL LAUNCH OFFER · TEST MODE':'SPECIAL LAUNCH OFFER')):'WELCOME TO STILL WATERS';
+ $('passHeadline').textContent=paidMode?(admitted?'Your day pass is active.':'One Dollar. A Whole Day of Peace.'):'Free for Everyone';
+ $('passAmount').hidden=!offer;$('passAmount').textContent=offer?'$1 CAD':'';
+ $('passPrice').hidden=false;$('passPrice').textContent=paidMode?(admitted?'Seven peaceful spaces · Full access':'Seven peaceful spaces · 24-hour access. No subscription. No automatic renewal.'):'Seven peaceful spaces. No sign-up. No payment. No pressure.';
+ $('passStatus').textContent=paidMode?(testMode?'TEST MODE — no real charges. ': '')+(admitted?'Enjoy your moment of peace.':'Two free spaces · 1-minute previews of the other five.'):'Come as you are. Stay as long as you need.';
+ $('enterBtn').textContent=paidMode?(requestedRoom?enterLabel:(admitted?'Explore All Spaces':'Explore Free Spaces')):enterLabel+' — Free';
+ $('enterBtn').classList.toggle('primary',!offer);$('enterBtn').disabled=false;$('enterBtn').hidden=false;$('buyBtn').hidden=!offer;$('lobbyBuy').hidden=!offer;renderCards();}
+async function refreshAccess(){try{const r=await fetch('/api/access',{cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();if(typeof x.paidMode!=='boolean'||typeof x.admitted!=='boolean')throw Error();updateAccess(x);return true;}catch{$('passStatus').textContent='Access status unavailable. Please reload.';$('offerLabel').textContent='WELCOME TO STILL WATERS';$('passHeadline').textContent='A moment of peace awaits.';$('passAmount').hidden=true;$('passPrice').hidden=true;$('enterBtn').disabled=true;$('buyBtn').hidden=true;return false;}}
 async function getRoomAccess(room){const r=await fetch('/api/access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room}),cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();if(typeof x.allowed!=='boolean')throw Error();updateAccess(x);return x;}
 function fadeStop(){[nature,music].forEach(a=>{cancelFade(a);const start=a.volume,at=performance.now();const t=setInterval(()=>{const f=Math.min(1,(performance.now()-at)/650);a.volume=start*(1-f);if(f===1){cancelFade(a);a.pause();}},40);fadeTimers.set(a,t);});}
 function expireRoom(room){clearInterval(roomTimer);roomTimer=null;roomEpoch++;$('previewClock').hidden=true;leavePresence();if($('journalWrap').open)$('journalWrap').close();if($('farewell').open)$('farewell').close();fadeStop();$('sceneVideo').pause();openPass(room.visual,true);}
