@@ -111,7 +111,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
 @media(prefers-reduced-motion:reduce){.ambient-peer.hearth,.ambient-peer.hearth::before{transition:none;animation:none}}
 #previewClock{position:fixed;right:16px;top:90px;z-index:8;background:#14251ee8;border:1px solid #d8c6a966;border-radius:18px;padding:9px 14px;font-size:13px;color:#f0dfb8;pointer-events:none}#passDialog{width:min(465px,88vw);max-height:85dvh;overflow:auto;border:1px solid #d8c6a966;background:#172923;color:#f0e8d8;border-radius:24px;padding:28px;text-align:center}#passDialog::backdrop{background:#0b1513bb;backdrop-filter:blur(12px)}#passDialog h2{font:32px Georgia,serif}#passDialog p{line-height:1.6}#passDialog a{color:#e9d3a5}#passDialog label{display:block;text-align:left;font-size:13px;margin:18px 0}#passDialog button{margin:5px 0;width:100%}.pass-tag{display:block;color:#e5d4ad;font-size:12px;margin:8px 0}.pass-price{font:36px Georgia,serif;color:#e8d5ad}.quiet #previewClock{display:block}@media(max-width:650px){#previewClock{top:auto;bottom:12px;right:12px;font-size:12px}}[hidden]{display:none!important}
 
-/* 3.0.2: launch landing, with server-confirmed access state */
+/* 3.0.3: launch landing, with server-confirmed access state */
 #gate .content{justify-content:center;align-items:center;padding:clamp(18px,4vw,48px)}
 #gate .overlay{background:linear-gradient(180deg,#08161042,#09161086 50%,#081610ac)}
 #gate .hero-card{width:min(760px,100%);max-width:760px;text-align:center;background:rgba(15,29,24,.79);padding:clamp(20px,4vw,40px);border-color:#e8d8b738}
@@ -162,7 +162,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
         <button id="previewSoundBtn">Preview / pause music</button>
       </div>
       <p class="gate-links"><a href="/reflections.html">Quiet Reflections</a> &nbsp;·&nbsp; <a href="/about.html">About &amp; access</a> &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms.html">Terms &amp; refunds</a> &nbsp;·&nbsp; <a href="/contact.html">Contact</a></p><details class="space-directory"><summary>Explore our seven peaceful spaces</summary><ul><li><a href="/forest.html">The Quiet Forest</a></li><li><a href="/cabin.html">The Cozy Cabin</a></li><li><a href="/ocean.html">The Peaceful Shore</a></li><li><a href="/chapel.html">The Prayer Chapel</a></li><li><a href="/garden.html">The Garden of Hope</a></li><li><a href="/night.html">The Starlit Hill</a></li><li><a href="/cathedral.html">The Sacred Cathedral</a></li></ul></details><div class="notice">This sanctuary is not a substitute for professional care. In Canada, call 911 for immediate danger or call or text 988 for suicide crisis support. Elsewhere, contact your local emergency or crisis service.</div>
-      <div class="release-note">STILL WATERS · 3.0.2</div>
+      <div class="release-note">STILL WATERS · 3.0.3</div>
     </div>
   </div>
 </section>
@@ -320,7 +320,7 @@ function toggleSettings(){ $('panel').classList.toggle('hidden'); }
 function toggleAudio(a){ if (a.paused) tryPlay(a); else {cancelFade(a);a.pause();} }
 function quiet(on){ $('scene').classList.toggle('quiet', on); if (on) $('panel').classList.add('hidden'); }
 let paidMode=false, admitted=false,roomTimer=null,roomEpoch=0,roomOpening=false,passRoom='',testMode=false;
-const isFreeRoom=r=>r==='forest';
+const isFreeRoom=()=>false;
 const requestedRoom=originalRooms.find(r=>r.visual===new URLSearchParams(location.search).get('space'));
 const enterLabel=requestedRoom?'Enter '+requestedRoom.name:'Enter the Sanctuary';
 function updateAccess(x){paidMode=x.paidMode;admitted=x.admitted;testMode=!!x.testMode;
@@ -329,8 +329,8 @@ function updateAccess(x){paidMode=x.paidMode;admitted=x.admitted;testMode=!!x.te
  $('passHeadline').textContent=paidMode?(admitted?'Your day pass is active.':'One Dollar. A Whole Day of Peace.'):'Free for Everyone';
  $('passAmount').hidden=!offer;$('passAmount').textContent=offer?'$1 CAD':'';
  $('passPrice').hidden=false;$('passPrice').textContent=paidMode?(admitted?'Seven peaceful spaces · Full access':'Seven peaceful spaces · 24-hour access. No subscription. No automatic renewal.'):'Seven peaceful spaces. No sign-up. No payment. No pressure.';
- $('passStatus').textContent=paidMode?(testMode?'TEST MODE — no real charges. ': '')+(admitted?'Enjoy your moment of peace.':'One free sanctuary · 60-second previews of the other six.'):'Come as you are. Stay as long as you need.';
- $('enterBtn').textContent=paidMode?(requestedRoom?enterLabel:(admitted?'Explore All Spaces':'Explore for Free')):enterLabel+' — Free';
+ $('passStatus').textContent=paidMode?(testMode?'TEST MODE — no real charges. ': '')+(admitted?'Enjoy your moment of peace.':'Try all seven sanctuaries for 60 seconds each.'):'Come as you are. Stay as long as you need.';
+ $('enterBtn').textContent=paidMode?(requestedRoom?enterLabel:(admitted?'Explore All Spaces':'Try a 60-Second Preview')):enterLabel+' — Free';
  $('enterBtn').classList.toggle('primary',!offer);$('enterBtn').disabled=false;$('enterBtn').hidden=false;$('buyBtn').hidden=!offer;$('lobbyBuy').hidden=!offer;renderCards();}
 async function refreshAccess(){try{const r=await fetch('/api/access',{cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();if(typeof x.paidMode!=='boolean'||typeof x.admitted!=='boolean')throw Error();updateAccess(x);return true;}catch{$('passStatus').textContent='Access status unavailable. Please reload.';$('offerLabel').textContent='WELCOME TO STILL WATERS';$('passHeadline').textContent='A moment of peace awaits.';$('passAmount').hidden=true;$('passPrice').hidden=true;$('enterBtn').disabled=true;$('buyBtn').hidden=true;return false;}}
 async function getRoomAccess(room){const r=await fetch('/api/access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room}),cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();if(typeof x.allowed!=='boolean')throw Error();updateAccess(x);return x;}
