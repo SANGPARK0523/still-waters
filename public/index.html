@@ -135,7 +135,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
 @media(max-width:540px){#gate .gate-actions{flex-direction:column}#gate .gate-actions button{width:100%}#gate .hero-card{padding:22px 16px}#gate .shared-intro{margin-bottom:14px}}
 
 
-/* 3.0.7: legible links and visible optional support */
+/* 3.0.8: legible links and optional tips for active day-pass holders */
 a:link,a:visited{color:#f0dfb8;text-decoration:underline;text-underline-offset:.2em}
 a:hover{color:#fff5dc}a:focus-visible{outline:2px solid #f0dfb8;outline-offset:4px;border-radius:3px}
 #gate .gate-links{margin:16px auto 0;line-height:2;max-width:580px}
@@ -172,11 +172,11 @@ a:hover{color:#fff5dc}a:focus-visible{outline:2px solid #f0dfb8;outline-offset:4
         <button id="previewSoundBtn">Preview / pause music</button>
       </div>
       <div id="supportHome" class="support-home" hidden>
-        <a class="support-link" href="/support.html">♡ Support Still Waters</a>
-        <p id="supportHomeNote">Optional tips after purchasing a day pass · From $5 CAD</p>
+        <a class="support-link" href="/support.html">♡ Leave a Tip</a>
+        <p id="supportHomeNote">Optional one-time tip · From $5 CAD</p>
       </div>
       <p class="gate-links"><a href="/reflections.html">Quiet Reflections</a> &nbsp;·&nbsp; <a href="/about.html">About &amp; access</a> &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms.html">Terms &amp; refunds</a> &nbsp;·&nbsp; <a href="/contact.html">Contact</a></p><details class="space-directory"><summary>Explore our seven peaceful spaces</summary><ul><li><a href="/forest.html">The Quiet Forest</a></li><li><a href="/cabin.html">The Cozy Cabin</a></li><li><a href="/ocean.html">The Peaceful Shore</a></li><li><a href="/chapel.html">The Prayer Chapel</a></li><li><a href="/garden.html">The Garden of Hope</a></li><li><a href="/night.html">The Starlit Hill</a></li><li><a href="/cathedral.html">The Sacred Cathedral</a></li></ul></details><div class="notice">This sanctuary is not a substitute for professional care. In Canada, call 911 for immediate danger or call or text 988 for suicide crisis support. Elsewhere, contact your local emergency or crisis service.</div>
-      <div class="release-note">STILL WATERS · 3.0.7</div>
+      <div class="release-note">STILL WATERS · 3.0.8</div>
     </div>
   </div>
 </section>
@@ -190,7 +190,7 @@ a:hover{color:#fff5dc}a:focus-visible{outline:2px solid #f0dfb8;outline-offset:4
       <p>Choose a place that feels right for you today. There is no rush, and nothing you need to accomplish.</p>
     </div>
     <div class="cards" id="cards"></div>
-    <div class="actions"><button id="backHomeBtn">Home</button><button id="lobbyBuy" hidden>Get a 24-hour pass · $1 CAD</button><button id="supportLobby" hidden onclick="location.assign('/support.html')">♡ Support Still Waters</button></div>
+    <div class="actions"><button id="backHomeBtn">Home</button><button id="lobbyBuy" hidden>Get a 24-hour pass · $1 CAD</button><button id="supportLobby" hidden onclick="location.assign('/support.html')">♡ Leave a Tip</button></div>
   </div>
 </section>
 <section id="scene" class="screen hidden">
@@ -347,7 +347,7 @@ function updateAccess(x){paidMode=x.paidMode;admitted=x.admitted;testMode=!!x.te
  $('passPrice').hidden=false;$('passPrice').textContent=paidMode?(admitted?'Seven peaceful spaces · Full access':'Seven peaceful spaces · 24-hour access. No subscription. No automatic renewal.'):'Seven peaceful spaces. No sign-up. No payment. No pressure.';
  $('passStatus').textContent=paidMode?(testMode?'TEST MODE — no real charges. ': '')+(admitted?'Enjoy your moment of peace.':'Try all seven sanctuaries for 60 seconds each.'):'Come as you are. Stay as long as you need.';
  $('enterBtn').textContent=paidMode?(requestedRoom?enterLabel:(admitted?'Explore All Spaces':'Try a 60-Second Preview')):enterLabel+' — Free';
- $('enterBtn').classList.toggle('primary',!offer);$('enterBtn').disabled=false;$('enterBtn').hidden=false;$('buyBtn').hidden=!offer;$('lobbyBuy').hidden=!offer;$('supportHome').hidden=!paidMode;$('supportLobby').hidden=!paidMode;$('supportHomeNote').textContent=admitted?'Optional one-time support · From $5 CAD':'Optional tips after purchasing a day pass · From $5 CAD';renderCards();}
+ $('enterBtn').classList.toggle('primary',!offer);$('enterBtn').disabled=false;$('enterBtn').hidden=false;$('buyBtn').hidden=!offer;$('lobbyBuy').hidden=!offer;$('supportHome').hidden=!(paidMode&&admitted);$('supportLobby').hidden=!(paidMode&&admitted);$('supportHomeNote').textContent='Optional one-time tip · From $5 CAD';renderCards();}
 async function refreshAccess(){try{const r=await fetch('/api/access',{cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();if(typeof x.paidMode!=='boolean'||typeof x.admitted!=='boolean')throw Error();updateAccess(x);return true;}catch{$('passStatus').textContent='Access status unavailable. Please reload.';$('offerLabel').textContent='WELCOME TO STILL WATERS';$('passHeadline').textContent='A moment of peace awaits.';$('passAmount').hidden=true;$('passPrice').hidden=true;$('enterBtn').disabled=true;$('buyBtn').hidden=true;$('supportHome').hidden=true;$('supportLobby').hidden=true;return false;}}
 async function getRoomAccess(room){const r=await fetch('/api/access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room}),cache:'no-store'});if(!r.ok)throw Error();const x=await r.json();if(typeof x.allowed!=='boolean')throw Error();updateAccess(x);return x;}
 function fadeStop(){[nature,music].forEach(a=>{cancelFade(a);const start=a.volume,at=performance.now();const t=setInterval(()=>{const f=Math.min(1,(performance.now()-at)/650);a.volume=start*(1-f);if(f===1){cancelFade(a);a.pause();}},40);fadeTimers.set(a,t);});}
