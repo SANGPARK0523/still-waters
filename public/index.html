@@ -225,8 +225,10 @@ a:hover{color:#fff5dc}a:focus-visible{outline:2px solid #f0dfb8;outline-offset:4
       <select id="musicChoice" style="width:100%;padding:10px 12px;margin:4px 0 12px;border:1px solid #b7ad8c80;border-radius:12px;background:#26362f;color:#f3efdf;font:inherit">
         <option value="room">Original room music</option>
         <option value="light">Where the Light Remains · Piano</option>
+        <option value="cello">A Quiet Harbor · Cello</option>
+        <option value="clear">Morning Glass · Celesta</option>
       </select>
-      <p style="font-size:12px;margin:0 0 12px">An original instrumental piano piece. Choose your sound, or stay with the familiar music.</p>
+      <p style="font-size:12px;margin:0 0 12px">Original instrumental pieces in piano, warm cello and clear celesta. Choose your sound, or stay with the familiar music.</p>
       <div class="stack">
         <button id="toggleNatureBtn">Play / pause nature</button>
         <button id="toggleMusicBtn">Play / pause music</button>
@@ -258,7 +260,7 @@ a:hover{color:#fff5dc}a:focus-visible{outline:2px solid #f0dfb8;outline-offset:4
 <script>
 const assets = {"hero": "/media/hero.webp", "forest": "/media/forest.webp", "cabin": "/media/cabin.webp", "ocean": "/media/ocean.webp", "chapel": "/media/chapel.webp", "garden": "/media/garden.webp", "night": "/media/night.webp", "forestAudio": "/media/forestAudio.mp3", "cabinAudio": "/media/cabinAudio.mp3", "oceanAudio": "/media/oceanAudio.mp3", "chapelAudio": "/media/chapelAudio.mp3", "gardenAudio": "/media/gardenAudio.mp3", "nightAudio": "/media/nightAudio.mp3", "musicAudio": "/media/musicAudio.mp3", "cathedral": "/media/cathedral.webp", "organAudio": "/media/organAudio.mp3"};
 let rooms = [{"name": "The Quiet Forest", "en": "THE FOREST", "subtitle": "A place to slow down and find clarity", "message": "You do not need to find every answer today. Breathe at your own pace and enjoy the quiet of the forest.", "visual": "forest", "sound": "forestAudio"}, {"name": "The Cozy Cabin", "en": "THE CABIN", "subtitle": "Shelter in the gentle rain and firelight", "message": "Listen to the rain beyond the window and enjoy the warmth of the fire. Give yourself a little time to rest.", "visual": "cabin", "sound": "cabinAudio"}, {"name": "The Peaceful Shore", "en": "THE OCEAN", "subtitle": "Let your thoughts drift with the tide", "message": "Like the waves, feelings can come and go. There is nothing you need to change in this moment.", "visual": "ocean", "sound": "oceanAudio"}, {"name": "The Prayer Chapel", "en": "THE CHAPEL", "subtitle": "A quiet place to bring your heart before God", "message": "Lord, I bring my heart before You today. Grant me Your peace and a place to rest.", "visual": "chapel", "sound": "chapelAudio"}, {"name": "The Garden of Hope", "en": "THE GARDEN", "subtitle": "A gentle space for renewed hope", "message": "Even the smallest step matters. Offer yourself a little kindness today.", "visual": "garden", "sound": "gardenAudio"}, {"name": "The Starlit Hill", "en": "THE NIGHT", "subtitle": "A peaceful ending to your day", "message": "You have made it through today. Leave tomorrow for tomorrow, and rest in the stillness of the night.", "visual": "night", "sound": "nightAudio"}, {"name": "The Sacred Cathedral", "en": "CATHOLIC SANCTUARY", "subtitle": "A place of sacred stillness, wonder and prayer", "message": "May the quiet beauty of this place remind you of the mystery of grace. You are welcome to sit in silence, pray, or simply listen.", "visual": "cathedral", "sound": "organAudio"}].map(r => ({...r, image: assets[r.visual], audio: assets[r.sound]}));
-const englishSong = '/media/where-the-light-remains.mp3?v=piano-1';
+const originalMusicChoices = {light:'/media/where-the-light-remains.mp3?v=piano-1',cello:'/media/a-quiet-harbor.mp3',clear:'/media/morning-glass.mp3'};
 const roomMusic = id => id === 'cathedral' ? assets.organAudio : ['forest','cabin','ocean','chapel','garden','night'].includes(id) ? '/media/music-'+id+'.mp3' : assets.musicAudio;
 const originalRooms = rooms.slice();
 const $ = sel => document.getElementById(sel);
@@ -395,7 +397,7 @@ $('musicChoice').addEventListener('change', ()=>{
   if(!currentRoom || roomExpired || (roomDeadline && Date.now()>=roomDeadline)) return;
   const wasPlaying=!music.paused;
   cancelFade(music);music.pause();
-  music.src=$('musicChoice').value==='light' ? englishSong : (currentRoom.music || roomMusic(currentRoom.visual));
+  music.src=originalMusicChoices[$('musicChoice').value] || (currentRoom.music || roomMusic(currentRoom.visual));
   if(wasPlaying)tryPlay(music);
 });
 $('stopAllBtn').addEventListener('click', stopAll);
