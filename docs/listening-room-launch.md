@@ -1,0 +1,7 @@
+# Listening Room — public introductory launch
+
+Production runs only on main with LISTENING_ROOM_ENABLED=1 and Vercel OIDC. The existing paid day pass remains unchanged. Five AI replies per retained browser per UTC day (signed cookie containing only day and count). The browser counter is not an identity or a tamper-proof persistent quota; cookie deletion/concurrent requests can defeat it. The project WAF independently limits POST /api/listening-room* by client IP to 10 per 300 seconds (per region), and the AI Gateway project budget is $1 non-renewing within the active $5 free credit. No new paid plan or credits purchased; normal Vercel hosting and rate-limit usage pricing apply. Disable LISTENING_ROOM_ENABLED to stop live inference. Crisis text and static support links are free and always visible in the UI.
+
+Model: google/gemini-2.5-flash; every inference uses zeroDataRetention and disallowPromptTraining, never falls back without them. Do not log chats. Conversation text only exists in page memory and is sent to inference providers when explicitly consented. Privacy/terms updated to disclose these flows. No provider log promises beyond requested retention; no diagnosis, therapy, emergency monitoring, or paid crisis support.
+
+Before expanding use, add durable DB-backed per-browser and global quotas, review billing and privacy policies, observe abuse and availability, and test with mobile browsers. Do not raise the budget without authorization.
