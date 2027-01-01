@@ -11,7 +11,7 @@ const crisisText = {
   ko: "지금 정말 많이 힘드신 것 같아요. 무엇보다 지금 안전하셨으면 좋겠어요. 혹시 당장 자신을 해칠 위험이 있거나 이미 다치셨나요? 그렇다면 지금 현지 응급전화에 연락하시거나 가까운 사람에게 응급 진료를 받을 수 있도록 도움을 요청해 주세요. 가능하다면 자신을 다치게 할 수 있는 물건에서 멀어져 믿을 만한 분께 연락해 보세요. 캐나다·미국에서는 988로 전화 또는 문자, 한국에서는 109로 전화할 수 있어요. 혼자 감당하지 않으셔도 돼요."
 };
 function previewAllowed(env=process.env) {return env.VERCEL_ENV==='preview' && env.VERCEL_GIT_COMMIT_REF===BRANCH;}
-function active(env=process.env){return previewAllowed(env)&&env.LISTENING_ROOM_ENABLED==='1'&&!!env.VERCEL_OIDC_TOKEN;}
+function active(env=process.env,token=env.VERCEL_OIDC_TOKEN){return previewAllowed(env)&&env.LISTENING_ROOM_ENABLED==='1'&&typeof token==='string'&&token.length>0;}
 function normalize(body){
   if (!body || body.consent!==true || !Array.isArray(body.messages) || body.messages.length<1 || body.messages.length>LIMIT*2-1 || body.messages.length%2!==1) return null;
   if (!['en','ko'].includes(body.locale)) return null;
@@ -33,7 +33,8 @@ async function handler(req,res){
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('X-Robots-Tag','noindex, nofollow');
   if(!previewAllowed())return res.status(404).json({error:'not_available'});
-  if(req.method==='GET')return res.json({enabled:active(),limit:LIMIT});
+  const token=req.headers['x-vercel-oidc-token']||process.env.VERCEL_OIDC_TOKEN;
+  if(req.method==='GET')return res.json({enabled:active(process.env,token),limit:LIMIT,configured:process.env.LISTENING_ROOM_ENABLED==='1',credentialAvailable:typeof token==='string'&&token.length>0});
   if(req.method!=='POST')return res.status(405).json({error:'method'});
   // No cross-origin requests. Vercel preview SSO is the actual beta access gate.
   const origin=req.headers.origin, host=req.headers.host;
@@ -44,10 +45,10 @@ async function handler(req,res){
   const latest=body.messages.at(-1).content;
   // Provide crisis support without an inference request or payment, even with live AI off.
   if(isCrisis(latest))return res.json({reply:crisisReply(body.locale,latest),crisis:true});
-  if(!active())return res.status(503).json({error:'not_enabled'});
+  if(!active(process.env,token))return res.status(503).json({error:'not_enabled'});
   try{
     const response=await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{
-      method:'POST',headers:{Authorization:'Bearer '+process.env.VERCEL_OIDC_TOKEN,'Content-Type':'application/json'},
+      method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
       body:JSON.stringify({model:MODEL,messages:[{role:'system',content:SYSTEM},...body.messages],max_tokens:1000,temperature:0.6,stream:false,providerOptions:{gateway:{zeroDataRetention:true,disallowPromptTraining:true}}}),
       signal:AbortSignal.timeout(25000)
     });
