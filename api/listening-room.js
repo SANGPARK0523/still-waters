@@ -70,7 +70,7 @@ async function handler(req,res){
   try{
     const response=await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{
       method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-      body:JSON.stringify({model:MODEL,messages:[{role:'system',content:SYSTEM+'\n\nFor this request, write the response exclusively in '+(/[가-힣]/.test(latest)?'Korean':/[A-Za-z]{3,}/.test(latest)?'English':body.locale==='ko'?'Korean':'English')+'. Match the visitor’s language; do not translate their message or mix languages.'},...body.messages],max_tokens:1000,temperature:0.6,stream:false,providerOptions:{gateway:{zeroDataRetention:true,disallowPromptTraining:true}}}),
+      body:JSON.stringify({model:MODEL,messages:[{role:'system',content:SYSTEM+'\n\nFor this request, write the response exclusively in '+(/[가-힣]/.test(latest)?'Korean':/[A-Za-z]{3,}/.test(latest)?'English':body.locale==='ko'?'Korean':'English')+'. Match the visitor’s language; do not translate their message or mix languages. For uncertainty or discouragement, after acknowledging the actual burden, include at least one honest, specific sentence of hope or an optional small next step; do not end with acknowledgment alone. For fresh grief or someone who explicitly asks only to be heard, a quiet acknowledgment can be the most caring response.'},...body.messages],max_tokens:1000,temperature:0.6,stream:false,providerOptions:{gateway:{zeroDataRetention:true,disallowPromptTraining:true}}}),
       signal:AbortSignal.timeout(25000)
     });
     if(!response.ok){ // Never record conversation content or upstream error bodies.
